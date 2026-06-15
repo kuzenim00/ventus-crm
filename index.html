@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VENTUS - Personel Kıyafeti CRM & Üretim Takip</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printArea, #printArea * {
+                visibility: visible;
+            }
+            #printArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        /* Touch Screen Utilities */
+        .bottom-sheet-active {
+            transform: translateY(0);
+        }
+        .bottom-sheet-inactive {
+            transform: translateY(100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col pb-20 md:pb-0">
+
+    <!-- GLOBAL BİLDİRİM KUTUSU (TOAST) -->
+    <div id="toast" class="fixed top-5 right-5 z-[9999] transform translate-y-[-100px] opacity-0 transition-all duration-300 bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3">
+        <i class="fa-solid fa-circle-check text-lg"></i>
+        <span id="toast-message" class="font-medium text-sm">İşlem başarıyla tamamlandı.</span>
+    </div>
+
+    <!-- ANA UYGULAMA EKRANI -->
+    <div id="mainApp" class="flex flex-col md:flex-row min-h-screen w-full">
+        
+        <!-- YAN PANEL (SIDEBAR - DESKTOP ONLY) -->
+        <aside class="hidden md:flex w-64 bg-slate-900 text-white flex-col flex-shrink-0">
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-extrabold text-lg shadow-lg">V</div>
+                    <div>
+                        <h1 class="font-bold text-base leading-none tracking-wide text-white">VENTUS</h1>
+                        <span class="text-[10px] text-slate-400 font-semibold tracking-wider uppercase">Personel CRM</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- NAVİGASYON SEKMELERİ (DESKTOP) -->
+            <nav class="flex-1 p-4 space-y-1">
+                <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white">
+                    <i class="fa-solid fa-chart-pie text-lg w-5"></i> Özet Panel
+                </button>
+                <button onclick="switchTab('customers')" id="btn-customers" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-users text-lg w-5"></i> Müşteri Takip
+                </button>
+                <button onclick="switchTab('orders')" id="btn-orders" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-receipt text-lg w-5"></i> Sipariş Takip
+                </button>
+                <button onclick="switchTab('production')" id="btn-production" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-tshirt text-lg w-5"></i> Üretim Takip
+                </button>
+                <button onclick="switchTab('fason')" id="btn-fason" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-truck-ramp-box text-lg w-5"></i> Fason Sevk Takip
+                </button>
+                <button onclick="switchTab('billing')" id="btn-billing" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-file-invoice-dollar text-lg w-5"></i> Fatura & Finans
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-slate-800">
+                <div class="bg-slate-800/50 rounded-xl p-3 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center font-bold text-xs text-white">YÖ</div>
+                    <div class="truncate">
+                        <p class="text-xs font-bold text-slate-200">Yönetici Paneli</p>
+                        <p class="text-[10px] text-slate-400 truncate">info@ventuspersonel.com</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MOBİL ÜST BAR -->
+        <header class="md:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-black text-sm">V</div>
+                <span class="font-bold text-sm tracking-wide">VENTUS CRM</span>
+            </div>
+            <span id="mobile-header-date" class="text-[10px] font-semibold text-slate-400 bg-slate-800 px-2 py-1 rounded-full">Yükleniyor...</span>
+        </header>
+
+        <!-- ANA İÇERİK ALANI -->
+        <main class="flex-1 flex flex-col overflow-x-hidden min-w-0">
+            <!-- ÜST MENÜ BAR (DESKTOP) -->
+            <header class="hidden md:flex bg-white border-b border-slate-100 px-6 py-4 items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span id="header-date" class="text-xs font-semibold text-slate-400 bg-slate-100 px-3 py-1.5 rounded-full">Yükleniyor...</span>
+                </div>
+            </header>
+
+            <!-- İÇERİK SEKMELERİ -->
+            <div class="flex-1 p-4 md:p-6 space-y-6">
+
+                <!-- TAB: ÖZET PANEL (DASHBOARD) -->
+                <section id="tab-dashboard" class="space-y-6 block">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xl md:text-2xl font-bold text-slate-900">Özet Panel</h2>
+                            <p class="text-xs text-slate-500 mt-1">Sipariş, üretim ve finansal durumunuzun genel görünümü</p>
+                        </div>
+                    </div>
+
+                    <!-- KART ÖZETLERİ -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                        <div class="bg-white p-4 md:p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                            <div class="space-y-1">
+                                <span class="text-[9px] md:text-[10px] font-bold text-slate-400 tracking-wider uppercase">Toplam Müşteri</span>
+                                <h3 id="stat-customers" class="text-xl md:text-3xl font-extrabold text-slate-900">0</h3>
+                            </div>
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center text-lg md:text-xl"><i class="fa-solid fa-users"></i></div>
+                        </div>
+                        <div class="bg-white p-4 md:p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                            <div class="space-y-1">
+                                <span class="text-[9px] md:text-[10px] font-bold text-slate-400 tracking-wider uppercase">Aktif Sipariş</span>
+                                <h3 id="stat-orders" class="text-xl md:text-3xl font-extrabold text-indigo-600">0</h3>
+                            </div>
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-lg md:text-xl"><i class="fa-solid fa-receipt"></i></div>
+                        </div>
+                        <div class="bg-white p-4 md:p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                            <div class="space-y-1">
+                                <span class="text-[9px] md:text-[10px] font-bold text-slate-400 tracking-wider uppercase">Toplam Tahsilat</span>
+                                <h3 id="stat-earnings" class="text-xl md:text-3xl font-extrabold text-emerald-600">₺0</h3>
+                            </div>
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-lg md:text-xl"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+                        </div>
+                        <div class="bg-white p-4 md:p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                            <div class="space-y-1">
+                                <span class="text-[9px] md:text-[10px] font-bold text-slate-400 tracking-wider uppercase">Bekleyen Alacak</span>
+                                <h3 id="stat-pending" class="text-xl md:text-3xl font-extrabold text-rose-500">₺0</h3>
+                            </div>
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center text-lg md:text-xl"><i class="fa-solid fa-receipt"></i></div>
+                        </div>
+                    </div>
+
+                    <!-- ÜRETİM STATÜ GRAFİKLERİ VE SON FATURALAR -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-4 md:p-6 rounded-2xl border border-slate-100 shadow-sm lg:col-span-2 space-y-4">
+                            <h3 class="font-bold text-sm md:text-base text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-bars-progress text-indigo-600"></i> Üretim Aşamaları Durumu
+                            </h3>
+                            <div id="dashboard-production-stats" class="space-y-4">
+                                <!-- Dinamik İlerleme Çubukları Gelecek -->
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 md:p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                            <h3 class="font-bold text-sm md:text-base text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-circle-exclamation text-rose-500 animate-pulse"></i> Vadesi Yaklaşan Faturalar
+                            </h3>
+                            <div id="dashboard-urgent-invoices" class="space-y-3 max-h-[220px] overflow-y-auto pr-1">
+                                <!-- Dinamik Faturalar Gelecek -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: MÜŞTERI TAKİP -->
+                <section id="tab-customers" class="space-y-6 hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl md:text-2xl font-bold text-slate-900">Müşteri Takip</h2>
+                            <p class="text-xs text-slate-500 mt-1">Müşteri profilleri, sipariş geçmişleri ve cari dökümleri</p>
+                        </div>
+                        <button onclick="openNewCustomerModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-4 py-3 rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2 w-full sm:w-auto">
+                            <i class="fa-solid fa-user-plus text-xs"></i> + Yeni Müşteri Ekle
+                        </button>
+                    </div>
+
+                    <!-- Arama Çubuğu -->
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-100 shadow-sm flex items-center gap-3">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm"></i>
+                        <input type="text" id="cust-search" oninput="searchCustomers()" placeholder="Müşteri adı veya yetkili ismine göre arayın..." class="w-full text-sm bg-transparent outline-none text-slate-700 placeholder-slate-400">
+                    </div>
+
+                    <!-- Müşteri Listesi (Masaüstü Tablo, Mobil Kart Görünümü) -->
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                        <!-- Desktop Table -->
+                        <div class="hidden md:block overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 border-b border-slate-100 text-xs font-bold uppercase tracking-wider">
+                                        <th class="p-4">Firma Unvanı</th>
+                                        <th class="p-4">Yetkili</th>
+                                        <th class="p-4">Telefon</th>
+                                        <th class="p-4">E-Posta</th>
+                                        <th class="p-4 text-right">Aksiyonlar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customer-list-body" class="divide-y divide-slate-100 text-sm text-slate-700">
+                                    <!-- Dinamik Satırlar -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Mobil Kart Listesi -->
+                        <div id="customer-cards-container" class="md:hidden divide-y divide-slate-100">
+                            <!-- Dinamik Mobil Kartlar Gelecek -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: SİPARİŞ TAKİP -->
+                <section id="tab-orders" class="space-y-6 hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl md:text-2xl font-bold text-slate-900">Sipariş Takip</h2>
+                            <p class="text-xs text-slate-500 mt-1">Sipariş adetleri, kumaş türleri, beden dağılımları ve süreç izleme</p>
+                        </div>
+                        <button onclick="openNewOrderModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-4 py-3 rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2 w-full sm:w-auto">
+                            <i class="fa-solid fa-receipt text-xs"></i> + Yeni Sipariş Girişi
+                        </button>
+                    </div>
+
+                    <!-- Arama Çubuğu -->
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-100 shadow-sm flex items-center gap-3">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm"></i>
+                        <input type="text" id="order-search" oninput="searchOrders()" placeholder="Sipariş adı, müşteri veya kumaşa göre süzün..." class="w-full text-sm bg-transparent outline-none text-slate-700 placeholder-slate-400">
+                    </div>
+
+                    <!-- Sipariş Tablosu / Kartları -->
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                        <!-- Desktop Table -->
+                        <div class="hidden md:block overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 border-b border-slate-100 text-xs font-bold uppercase tracking-wider">
+                                        <th class="p-4">Müşteri</th>
+                                        <th class="p-4">Sipariş Adı</th>
+                                        <th class="p-4">Kumaş / Tür</th>
+                                        <th class="p-4">Beden Dağılımları (Adet)</th>
+                                        <th class="p-4">Birim / Toplam Fiyat</th>
+                                        <th class="p-4">Süreç Durumu</th>
+                                        <th class="p-4 text-right">İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="order-list-body" class="divide-y divide-slate-100 text-sm text-slate-700">
+                                    <!-- Dinamik Sipariş Satırları -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Mobil Kart Görünümü -->
+                        <div id="order-cards-container" class="md:hidden divide-y divide-slate-100">
+                            <!-- Dinamik Sipariş Kartları Gelecek -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: ÜRETİM TAKİP (KANBAN) -->
+                <section id="tab-production" class="space-y-6 hidden">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xl md:text-2xl font-bold text-slate-900">Üretim Takip</h2>
+                            <p class="text-xs text-slate-500 mt-1">Siparişlerinizin atölye aşamalarını anlık olarak yönetin</p>
+                        </div>
+                    </div>
+
+                    <!-- MOBİL KANBAN SÜTUN SEÇİCİ BAR (Yatay Kaydırılabilir) -->
+                    <div class="md:hidden flex items-center gap-2 overflow-x-auto pb-2 pr-4 no-scrollbar">
+                        <button onclick="setMobileKanbanStage('acik')" id="m-btn-acik" class="m-stage-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold shadow bg-indigo-600 text-white">Açık Sipariş (<span id="m-count-acik">0</span>)</button>
+                        <button onclick="setMobileKanbanStage('kesim')" id="m-btn-kesim" class="m-stage-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold shadow bg-white text-slate-600">Kesimde (<span id="m-count-kesim">0</span>)</button>
+                        <button onclick="setMobileKanbanStage('dikim')" id="m-btn-dikim" class="m-stage-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold shadow bg-white text-slate-600">Dikimde (<span id="m-count-dikim">0</span>)</button>
+                        <button onclick="setMobileKanbanStage('utu')" id="m-btn-utu" class="m-stage-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold shadow bg-white text-slate-600">Ütü & Paket (<span id="m-count-utu">0</span>)</button>
+                        <button onclick="setMobileKanbanStage('teslim')" id="m-btn-teslim" class="m-stage-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold shadow bg-white text-slate-600">Teslim Edildi (<span id="m-count-teslim">0</span>)</button>
+                    </div>
+
+                    <!-- Kanban Tahtası -->
+                    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
+                        <!-- KOLON: Açık Siparişler -->
+                        <div id="col-acik-container" class="kanban-col bg-slate-100 rounded-2xl p-4 flex flex-col space-y-4 min-h-[350px]">
+                            <div class="flex items-center justify-between px-1">
+                                <span class="font-bold text-xs text-slate-600 uppercase tracking-wider">Açık Siparişler</span>
+                                <span id="count-acik" class="bg-slate-200 text-slate-700 font-bold text-xs px-2.5 py-1 rounded-full">0</span>
+                            </div>
+                            <div id="col-acik" class="space-y-3 flex-1 overflow-y-auto max-h-[500px]"></div>
+                        </div>
+
+                        <!-- KOLON: Kesimde -->
+                        <div id="col-kesim-container" class="kanban-col bg-indigo-50/50 rounded-2xl p-4 flex flex-col space-y-4 min-h-[350px]">
+                            <div class="flex items-center justify-between px-1">
+                                <span class="font-bold text-xs text-indigo-700 uppercase tracking-wider">Kesimde</span>
+                                <span id="count-kesim" class="bg-indigo-100 text-indigo-700 font-bold text-xs px-2.5 py-1 rounded-full">0</span>
+                            </div>
+                            <div id="col-kesim" class="space-y-3 flex-1 overflow-y-auto max-h-[500px]"></div>
+                        </div>
+
+                        <!-- KOLON: Dikimde -->
+                        <div id="col-dikim-container" class="kanban-col bg-amber-50/50 rounded-2xl p-4 flex flex-col space-y-4 min-h-[350px]">
+                            <div class="flex items-center justify-between px-1">
+                                <span class="font-bold text-xs text-amber-700 uppercase tracking-wider">Dikimde</span>
+                                <span id="count-dikim" class="bg-amber-100 text-amber-700 font-bold text-xs px-2.5 py-1 rounded-full">0</span>
+                            </div>
+                            <div id="col-dikim" class="space-y-3 flex-1 overflow-y-auto max-h-[500px]"></div>
+                        </div>
+
+                        <!-- KOLON: Ütü & Paket -->
+                        <div id="col-utu-container" class="kanban-col bg-cyan-50/50 rounded-2xl p-4 flex flex-col space-y-4 min-h-[350px]">
+                            <div class="flex items-center justify-between px-1">
+                                <span class="font-bold text-xs text-cyan-700 uppercase tracking-wider">Ütü & Paket</span>
+                                <span id="count-utu" class="bg-cyan-100 text-cyan-700 font-bold text-xs px-2.5 py-1 rounded-full">0</span>
+                            </div>
+                            <div id="col-utu" class="space-y-3 flex-1 overflow-y-auto max-h-[500px]"></div>
+                        </div>
+
+                        <!-- KOLON: Teslim Edildi -->
+                        <div id="col-teslim-container" class="kanban-col bg-emerald-50/50 rounded-2xl p-4 flex flex-col space-y-4 min-h-[350px]">
+                            <div class="flex items-center justify-between px-1">
+                                <span class="font-bold text-xs text-emerald-700 uppercase tracking-wider">Teslim Edildi</span>
+                                <span id="count-teslim" class="bg-emerald-100 text-emerald-700 font-bold text-xs px-2.5 py-1 rounded-full">0</span>
+                            </div>
+                            <div id="col-teslim" class="space-y-3 flex-1 overflow-y-auto max-h-[500px]"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: FASON TAKİP -->
+                <section id="tab-fason" class="space-y-6 hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl md:text-2xl font-bold text-slate-900">Fason Sevk Takip</h2>
+                            <p class="text-xs text-slate-500 mt-1">Fason atölyelere gönderilen sevkler ve teslimat makbuzları</p>
+                        </div>
+                        <button onclick="openNewFasonModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-4 py-3 rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2 w-full sm:w-auto">
+                            <i class="fa-solid fa-truck-ramp-box text-xs"></i> + Fason Gönderisi Ekle
+                        </button>
+                    </div>
+
+                    <!-- Fason Kayıtları -->
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                        <!-- Desktop Table -->
+                        <div class="hidden md:block overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 border-b border-slate-100 text-xs font-bold uppercase tracking-wider">
+                                        <th class="p-4">Tarih</th>
+                                        <th class="p-4">Fason Atölye</th>
+                                        <th class="p-4">Ürün</th>
+                                        <th class="p-4">Kumaş Cinsi</th>
+                                        <th class="p-4">Sevk Adedi</th>
+                                        <th class="p-4 text-right">İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fason-list-body" class="divide-y divide-slate-100 text-sm text-slate-700">
+                                    <!-- Dinamik Fason Satırları -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Mobil Kart Listesi -->
+                        <div id="fason-cards-container" class="md:hidden divide-y divide-slate-100">
+                            <!-- Dinamik Fason Kartları -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: FATURA & BİLÂNÇO -->
+                <section id="tab-billing" class="space-y-6 hidden">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl md:text-2xl font-bold text-slate-900">Fatura & Finans</h2>
+                            <p class="text-xs text-slate-500 mt-1">Kesilen faturalar, bağımsız peşinat alımları ve cari bilânço</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
+                            <button onclick="openNewPaymentModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-4 py-3 rounded-xl shadow transition-colors flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-money-bill-wave text-xs"></i> + Peşinat Kaydı Ekle
+                            </button>
+                            <button onclick="openNewInvoiceModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-4 py-3 rounded-xl shadow transition-colors flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-file-invoice text-xs"></i> + Fatura Kaydı Oluştur
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Fatura & Peşinat Görünümü -->
+                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                        <!-- Sol Geniş Kolon: Faturalar -->
+                        <div class="xl:col-span-2 space-y-4">
+                            <h3 class="font-bold text-sm md:text-base text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-file-invoice text-indigo-600"></i> Faturalar Listesi
+                            </h3>
+                            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                                <!-- Desktop Table -->
+                                <div class="hidden md:block overflow-x-auto">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr class="bg-slate-50 text-slate-500 border-b border-slate-100 text-xs font-bold uppercase tracking-wider">
+                                                <th class="p-4">Fatura No</th>
+                                                <th class="p-4">Müşteri</th>
+                                                <th class="p-4">Tarih / Vade</th>
+                                                <th class="p-4">Tutar</th>
+                                                <th class="p-4">Durum</th>
+                                                <th class="p-4">Belge</th>
+                                                <th class="p-4 text-right">İşlem</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="invoice-list-body" class="divide-y divide-slate-100 text-sm text-slate-700">
+                                            <!-- Dinamik Fatura Satırları -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <!-- Mobil Kart Listesi -->
+                                <div id="invoice-cards-container" class="md:hidden divide-y divide-slate-100">
+                                    <!-- Dinamik Fatura Kartları -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sağ Kolon: Alınan Peşinatlar / Ödemeler -->
+                        <div class="space-y-4">
+                            <h3 class="font-bold text-sm md:text-base text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-receipt text-emerald-600"></i> Alınan Peşinatlar / Avanslar
+                            </h3>
+                            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden p-4">
+                                <div id="payment-list-container" class="space-y-3 max-h-[450px] overflow-y-auto pr-1">
+                                    <!-- Dinamik Peşinat Kartları -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MOBİL SABİT ALT NAVİGASYON BAR (SADECE MOBİL) -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 text-slate-400 flex items-center justify-around py-2 z-40 shadow-xl px-2">
+        <button onclick="switchTab('dashboard')" id="m-tab-dashboard" class="flex flex-col items-center justify-center gap-1 text-[10px] font-bold py-1 flex-1 text-indigo-500">
+            <i class="fa-solid fa-chart-pie text-lg"></i>
+            <span>Özet</span>
+        </button>
+        <button onclick="switchTab('customers')" id="m-tab-customers" class="flex flex-col items-center justify-center gap-1 text-[10px] font-bold py-1 flex-1">
+            <i class="fa-solid fa-users text-lg"></i>
+            <span>Müşteri</span>
+        </button>
+        <button onclick="switchTab('orders')" id="m-tab-orders" class="flex flex-col items-center justify-center gap-1 text-[10px] font-bold py-1 flex-1">
+            <i class="fa-solid fa-receipt text-lg"></i>
+            <span>Sipariş</span>
+        </button>
+        <button onclick="switchTab('production')" id="m-tab-production" class="flex flex-col items-center justify-center gap-1 text-[10px] font-bold py-1 flex-1">
+            <i class="fa-solid fa-tshirt text-lg"></i>
+            <span>Üretim</span>
+        </button>
+        <button onclick="toggleMobileMoreMenu()" class="flex flex-col items-center justify-center gap-1 text-[10px] font-bold py-1 flex-1">
+            <i class="fa-solid fa-bars text-lg"></i>
+            <span>Diğer</span>
+        </button>
+    </div>
+
+    <!-- MOBİL "DİĞER" PANEL SÜRÜCÜSÜ (BOTTOM SHEET OVERLAY) -->
+    <div id="mobileMoreMenu" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden transition-opacity duration-300 opacity-0" onclick="toggleMobileMoreMenu()">
+        <div class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl p-6 space-y-4 shadow-2xl transform translate-y-full transition-transform duration-300" onclick="event.stopPropagation()">
+            <!-- Çekme Çizgisi -->
+            <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-2"></div>
+            <h4 class="font-bold text-sm text-slate-500 uppercase tracking-wide">Ek Modüller</h4>
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="toggleMobileMoreMenu(); switchTab('fason')" class="bg-indigo-50 text-indigo-700 p-4 rounded-2xl flex flex-col items-center justify-center gap-2 font-bold text-xs hover:bg-indigo-100 transition-colors">
+                    <i class="fa-solid fa-truck-ramp-box text-2xl"></i> Fason Sevk Takibi
+                </button>
+                <button onclick="toggleMobileMoreMenu(); switchTab('billing')" class="bg-emerald-50 text-emerald-700 p-4 rounded-2xl flex flex-col items-center justify-center gap-2 font-bold text-xs hover:bg-emerald-100 transition-colors">
+                    <i class="fa-solid fa-file-invoice-dollar text-2xl"></i> Fatura & Finans
+                </button>
+            </div>
+            <button onclick="toggleMobileMoreMenu()" class="w-full py-3 bg-slate-100 text-slate-700 font-bold text-sm rounded-xl hover:bg-slate-200">Menüyü Kapat</button>
+        </div>
+    </div>
+
+    <!-- MODAL: YENİ / DÜZENLE MÜŞTERİ -->
+    <div id="customerModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-xl w-full max-w-md overflow-hidden max-h-[90vh] sm:max-h-none flex flex-col">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="customer-modal-title" class="font-bold text-lg text-slate-900">Müşteri Ekle</h3>
+                <button onclick="closeModal('customerModal')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="handleCustomerSubmit(event)" class="p-6 space-y-4 overflow-y-auto flex-1 pb-10">
+                <input type="hidden" id="edit-cust-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Firma Unvanı</label>
+                    <input type="text" id="cust-name" required placeholder="Örn: Ventus A.Ş." class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Yetkili Kişi</label>
+                    <input type="text" id="cust-authorized" required placeholder="Örn: Ahmet Yılmaz" class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Telefon No</label>
+                        <input type="text" id="cust-phone" required placeholder="0555..." class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">E-Posta</label>
+                        <input type="email" id="cust-email" placeholder="adres@mail.com" class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Adres Bilgisi</label>
+                    <textarea id="cust-address" placeholder="Firma adresi..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm h-20 resize-none focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+                </div>
+                <div class="pt-4 flex justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('customerModal')" class="px-5 py-3 text-sm text-slate-500 hover:text-slate-700 font-semibold">Vazgeç</button>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-6 py-3 rounded-xl shadow flex-1 sm:flex-initial">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: MÜŞTERI DETAY ARŞİV PANELİ -->
+    <div id="customerDetailModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-xl w-full max-w-5xl h-full sm:h-[85vh] flex flex-col overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 id="det-cust-name" class="font-bold text-base md:text-xl text-slate-900">Müşteri Detayı</h3>
+                    <p id="det-cust-meta" class="text-[10px] md:text-xs text-slate-500 mt-1 truncate">Yükleniyor...</p>
+                </div>
+                <button onclick="closeModal('customerDetailModal')" class="text-slate-400 hover:text-slate-600 p-2"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            
+            <div class="p-4 md:p-6 overflow-y-auto flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 bg-slate-50 pb-20 sm:pb-6">
+                <!-- Sol Kolon: Sipariş & Üretim Geçmişi -->
+                <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col">
+                    <h4 class="font-bold text-sm md:text-base text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-receipt text-indigo-600"></i> Sipariş & İmalat Geçmişi
+                    </h4>
+                    <div id="det-order-list" class="space-y-4 mt-4 flex-1 overflow-y-auto max-h-[300px] lg:max-h-[450px]">
+                        <!-- Dinamik Sipariş Listesi -->
+                    </div>
+                </div>
+
+                <!-- Sağ Kolon: Finans, Cari Hesap & Peşinatlar -->
+                <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col space-y-4">
+                    <h4 class="font-bold text-sm md:text-base text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i> Cari Hesap & Finansal Özet
+                    </h4>
+                    
+                    <!-- Cari Özet Kutusu -->
+                    <div class="grid grid-cols-3 gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                        <div class="space-y-1">
+                            <span class="text-[8px] md:text-[9px] font-bold text-slate-400 uppercase tracking-wider">Kesilen Fatura</span>
+                            <p id="det-total-invoices" class="text-xs md:text-sm font-black text-slate-900">₺0</p>
+                        </div>
+                        <div class="space-y-1">
+                            <span class="text-[8px] md:text-[9px] font-bold text-emerald-600 uppercase tracking-wider">Alınan Peşinat</span>
+                            <p id="det-total-payments" class="text-xs md:text-sm font-black text-emerald-600">₺0</p>
+                        </div>
+                        <div class="space-y-1">
+                            <span class="text-[8px] md:text-[9px] font-bold text-rose-500 uppercase tracking-wider">Kalan Borç</span>
+                            <p id="det-total-balance" class="text-xs md:text-sm font-black text-rose-600">₺0</p>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto max-h-[300px] lg:max-h-[350px] space-y-4">
+                        <!-- Faturalar Alt Bölümü -->
+                        <div class="space-y-2">
+                            <h5 class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Müşteri Faturaları</h5>
+                            <div id="det-invoice-list" class="space-y-2"></div>
+                        </div>
+
+                        <!-- Peşinatlar Alt Bölümü -->
+                        <div class="space-y-2">
+                            <h5 class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Müşteri Peşinat Tahsilatları</h5>
+                            <div id="det-payment-list" class="space-y-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-5 border-t border-slate-100 bg-white flex justify-end">
+                <button onclick="closeModal('customerDetailModal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm px-6 py-3 rounded-xl transition-all w-full sm:w-auto">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: YENİ / DÜZENLE SİPARİŞ GİRİŞİ -->
+    <div id="orderModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-xl w-full max-w-xl overflow-hidden h-[90vh] sm:h-auto sm:max-h-[90vh] flex flex-col">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="order-modal-title" class="font-bold text-lg text-slate-900">Sipariş Kayıt</h3>
+                <button onclick="closeModal('orderModal')" class="text-slate-400 hover:text-slate-600 p-2"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="handleOrderSubmit(event)" class="p-5 space-y-4 overflow-y-auto flex-1 pb-16">
+                <input type="hidden" id="edit-ord-id">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Müşteri Seçimi</label>
+                        <select id="ord-customer-id" required class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <!-- Dinamik Müşteriler -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Ürün Adı</label>
+                        <input type="text" id="ord-product" required placeholder="Örn: Garson Önlüğü" class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Kumaş Türü</label>
+                        <input type="text" id="ord-fabric" required placeholder="Örn: Gabardin" class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Giyim Türü</label>
+                        <select id="order-category" onchange="toggleOrderSizeInputs()" class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <option value="ust">Üst Giyim (XS - 3XL)</option>
+                            <option value="alt">Alt Giyim (36 - 64)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Beden Girişleri: Üst Giyim -->
+                <div id="order-ust-sizes" class="p-4 bg-slate-50 rounded-xl space-y-3">
+                    <h4 class="font-bold text-xs text-slate-500 uppercase tracking-wider mb-2">Beden Adetleri (Harfli)</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <!-- XS -->
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 text-center uppercase mb-1">XS</label>
+                            <div class="flex items-center justify-between border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                <button type="button" onclick="changeQty('ord-size-XS', -1, 'ord-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
+                                <input type="number" id="ord-size-XS" min="0" value="0" oninput="calculateOrderTotal()" class="w-full text-center text-xs font-bold outline-none bg-transparent">
+                                <button type="button" onclick="changeQty('ord-size-XS', 1, 'ord-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">+</button>
+                            </div>
+                        </div>
+                        <!-- S -->
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 text-center uppercase mb-1">S</label>
+                            <div class="flex items-center justify-between border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                <button type="button" onclick="changeQty('ord-size-S', -1, 'ord-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
+                                <input type="number" id="ord-size-S" min="0" value="0" oninput="calculateOrderTotal()" class="w-full text-center text-xs font-bold outline-none bg-transparent">
+                                <button type="button" onclick="changeQty('ord-size-S', 1, 'ord-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">+</button>
+                            </div>
+                        </div>
+                        <!-- M -->
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 text-center uppercase mb-1">M</label>
+                            <div class="flex items-center justify-between border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                <button type="button" onclick="changeQty('ord-size-M', -1, 'ord-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
+                                <input type="number" id="ord-size-M" min="0" value="0" oninput="calculateOrderTotal()" class="w-full text-center text-xs font-bold outline-none bg-transparent">
+                                <button type="button" onclick="changeQty('ord-size-M', 1, 'ord-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">+</button>
+                            </div>
+                        </div>
+                        <!-- L -->
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 text-center uppercase mb-1">L</label>
+                            <div class="flex items-center justify-between border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                <button type="button" onclick="changeQty('ord-size-L', -1, 'ord-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
+                                <input type="number" id="ord-size-L" min="0" value="0" oninput="calculateOrderTotal()" class="w-full text-center text-xs font-bold outline-none bg-transparent">
+                                <button type="button" onclick="changeQty('ord-size-L', 1, 'ord-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">+</button>
+                            </div>
+                        </div>
+                        <!-- XL -->
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 text-center uppercase mb-1">XL</label>
+                            <div class="flex items-center justify-between border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                <button type="button" onclick="changeQty('ord-size-XL', -1, 'ord-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
+                                <input type="number" id="ord-size-XL" min="0" value="0" oninput="calculateOrderTotal()" class="w-full text-center text-xs font-bold outline-none bg-transparent">
+                                <button type="button" onclick="changeQty('ord-size-XL', 1, 'ord-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">+</button>
+                            </div>
+                        </div>
+                        <!-- XXL -->
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 text-center uppercase mb-1">XXL</label>
+                            <div class="flex items-center justify-between border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                <button type="button" onclick="changeQty('ord-size-XXL', -1, 'ord-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
+                                <input type="number" id="ord-size-XXL" min="0" value="0" oninput="calculateOrderTotal()" class="w-full text-center text-xs font-bold outline-none bg-transparent">
+                                <button type="button" onclick="changeQty('ord-size-XXL', 1, 'ord-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">+</button>
+                            </div>
+                        </div>
+                        <!-- 3XL -->
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 text-center uppercase mb-1">3XL</label>
+                            <div class="flex items-center justify-between border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                <button type="button" onclick="changeQty('ord-size-3XL', -1, 'ord-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
+                                <input type="number" id="ord-size-3XL" min="0" value="0" oninput="calculateOrderTotal()" class="w-full text-center text-xs font-bold outline-none bg-transparent">
+                                <button type="button" onclick="changeQty('ord-size-3XL', 1, 'ord-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Beden Girişleri: Alt Giyim -->
+                <div id="order-alt-sizes" class="p-4 bg-slate-50 rounded-xl space-y-3 hidden">
+                    <h4 class="font-bold text-xs text-slate-500 uppercase tracking-wider mb-2">Beden Dağılımı (Nümerik 36 - 64)</h4>
+                    <div id="order-alt-inputs-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <!-- Dinamik Alt Giyim Bedenleri -->
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Toplam Adet (Otomatik)</label>
+                        <input type="number" id="ord-qty" readonly value="0" class="w-full h-11 px-3 bg-slate-100 border border-slate-200 rounded-xl text-sm font-bold text-slate-500 cursor-not-allowed outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Birim Fiyat (₺)</label>
+                        <input type="number" id="ord-price" required min="0" placeholder="Örn: 250" class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="pt-4 flex justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('orderModal')" class="px-5 py-3 text-sm text-slate-500 hover:text-slate-700 font-semibold">Vazgeç</button>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-6 py-3 rounded-xl shadow flex-1 sm:flex-initial">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: YENİ / DÜZENLE FASON GÖNDERİSİ -->
+    <div id="fasonModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-xl w-full max-w-xl overflow-hidden h-[90vh] sm:h-auto sm:max-h-[90vh] flex flex-col">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="fason-modal-title" class="font-bold text-lg text-slate-900">Fason Gönderi Kaydı</h3>
+                <button onclick="closeModal('fasonModal')" class="text-slate-400 hover:text-slate-600 p-2"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="handleFasonSubmit(event)" class="p-5 space-y-4 overflow-y-auto flex-1 pb-16">
+                <input type="hidden" id="edit-fas-id">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Fason Atölye Adı</label>
+                        <input type="text" id="fas-company" required placeholder="Örn: Kuzey Atölye" class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Ürün Tipi</label>
+                        <input type="text" id="fas-product" required placeholder="Örn: Pilot Ceket" class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Kumaş Cinsi</label>
+                        <input type="text" id="fas-fabric" required placeholder="Örn: Gabardin" class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Giyim Türü</label>
+                        <select id="fas-category" onchange="toggleFasonSizeInputs()" class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <option value="ust">Üst Giyim (XS - 3XL)</option>
+                            <option value="alt">Alt Giyim (36 - 64)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Beden Girişleri: Üst Giyim -->
+                <div id="fason-ust-sizes" class="p-4 bg-slate-50 rounded-xl space-y-3">
+                    <h4 class="font-bold text-xs text-slate-500 uppercase tracking-wider mb-2">Beden Dağılımı (Harfli)</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <!-- XS -->
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 text-center uppercase mb-1">XS</label>
+                            <div class="flex items-center justify-between border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                <button type="button" onclick="changeQty('fas-size-XS', -1, 'fas-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
+                                <input type="number" id="fas-size-XS" min="0" value="0" oninput="calculateFasonTotal()" class="w-full text-center text-xs font-bold outline-none bg-transparent">
+                                <button type="button" onclick="changeQty('fas-size-XS', 1, 'fas-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">+</button>
+                            </div>
+                        </div>
+                        <!-- S -->
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 text-center uppercase mb-1">S</label>
+                            <div class="flex items-center justify-between border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                <button type="button" onclick="changeQty('fas-size-S', -1, 'fas-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
+                                <input type="number" id="fas-size-S" min="0" value="0" oninput="calculateFasonTotal()" class="w-full text-center text-xs font-bold outline-none bg-transparent">
+                                <button type="button" onclick="changeQty('fas-size-S', 1, 'fas-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">+</button>
+                            </div>
+                        </div>
+                        <!-- M -->
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 text-center uppercase mb-1">M</label>
+                            <div class="flex items-center justify-between border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                <button type="button" onclick="changeQty('fas-size-M', -1, 'fas-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
+                                <input type="number" id="fas-size-M" min="0" value="0" oninput="calculateFasonTotal()" class="w-full text-center text-xs font-bold outline-none bg-transparent">
+                                <button type="button" onclick="changeQty('fas-size-M', 1, 'fas-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">+</button>
+                            </div>
+                        </div>
+                        <!-- L -->
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 text-center uppercase mb-1">L</label>
+                            <div class="flex items-center justify-between border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                <button type="button" onclick="changeQty('fas-size-L', -1, 'fas-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
+                                <input type="number" id="fas-size-L" min="0" value="0" oninput="calculateFasonTotal()" class="w-full text-center text-xs font-bold outline-none bg-transparent">
+                                <button type="button" onclick="changeQty('fas-size-L', 1, 'fas-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">+</button>
+                            </div>
+                        </div>
+                        <!-- XL -->
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 text-center uppercase mb-1">XL</label>
+                            <div class="flex items-center justify-between border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                <button type="button" onclick="changeQty('fas-size-XL', -1, 'fas-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
+                                <input type="number" id="fas-size-XL" min="0" value="0" oninput="calculateFasonTotal()" class="w-full text-center text-xs font-bold outline-none bg-transparent">
+                                <button type="button" onclick="changeQty('fas-size-XL', 1, 'fas-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">+</button>
+                            </div>
+                        </div>
+                        <!-- XXL -->
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 text-center uppercase mb-1">XXL</label>
+                            <div class="flex items-center justify-between border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                <button type="button" onclick="changeQty('fas-size-XXL', -1, 'fas-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
+                                <input type="number" id="fas-size-XXL" min="0" value="0" oninput="calculateFasonTotal()" class="w-full text-center text-xs font-bold outline-none bg-transparent">
+                                <button type="button" onclick="changeQty('fas-size-XXL', 1, 'fas-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">+</button>
+                            </div>
+                        </div>
+                        <!-- 3XL -->
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 text-center uppercase mb-1">3XL</label>
+                            <div class="flex items-center justify-between border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                <button type="button" onclick="changeQty('fas-size-3XL', -1, 'fas-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
+                                <input type="number" id="fas-size-3XL" min="0" value="0" oninput="calculateFasonTotal()" class="w-full text-center text-xs font-bold outline-none bg-transparent">
+                                <button type="button" onclick="changeQty('fas-size-3XL', 1, 'fas-qty')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Beden Girişleri: Alt Giyim -->
+                <div id="fason-alt-sizes" class="p-4 bg-slate-50 rounded-xl space-y-3 hidden">
+                    <h4 class="font-bold text-xs text-slate-500 uppercase tracking-wider mb-2">Beden Dağılımı (Nümerik 36 - 64)</h4>
+                    <div id="fason-alt-inputs-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <!-- Dinamik Fason Nümerik Beden Kutuları -->
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Sevk Edilen Adet</label>
+                        <input type="number" id="fas-qty" readonly value="0" class="w-full h-11 px-3 bg-slate-100 border border-slate-200 rounded-xl text-sm font-bold text-slate-500 cursor-not-allowed outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Birim Fiyat (₺)</label>
+                        <input type="number" id="fas-price" required min="0" placeholder="Örn: 250" class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="pt-4 flex justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('fasonModal')" class="px-5 py-3 text-sm text-slate-500 hover:text-slate-700 font-semibold">Vazgeç</button>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-6 py-3 rounded-xl shadow flex-1 sm:flex-initial">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: YENİ / DÜZENLE FATURA -->
+    <div id="invoiceModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-xl w-full max-w-lg overflow-hidden max-h-[90vh] sm:max-h-none flex flex-col">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="invoice-modal-title" class="font-bold text-lg text-slate-900">Fatura Girişi</h3>
+                <button onclick="closeModal('invoiceModal')" class="text-slate-400 hover:text-slate-600 p-2"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="handleInvoiceSubmit(event)" class="p-5 space-y-4 overflow-y-auto flex-1 pb-16">
+                <input type="hidden" id="edit-inv-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Müşteri Seçin</label>
+                        <select id="inv-customer-id" required onchange="updateInvoiceCustomerInfo()" class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <!-- Müşteriler listelenecek -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Fatura No</label>
+                        <input type="text" id="inv-no" placeholder="Örn: FAT2026001" required class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Dinamik Müşteri Ödeme/Peşinat Bilgisi -->
+                <div id="inv-cust-pesinat-info" class="p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-xs text-emerald-800 font-semibold hidden flex items-center justify-between">
+                    <span><i class="fa-solid fa-circle-info mr-1.5"></i> Müşteri alınan toplam peşinat:</span>
+                    <span id="inv-cust-pesinat-total" class="font-black">₺0</span>
+                </div>
+                
+                <!-- Tarih ve Vade Günü Bölümleri -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Fatura Tarihi</label>
+                        <input type="date" id="inv-date" oninput="calculateDueDate()" required class="w-full h-11 px-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Vade Günü</label>
+                        <input type="number" id="inv-due-days" min="0" oninput="calculateDueDate()" placeholder="Gün" required class="w-full h-11 px-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Vade Tarihi</label>
+                        <input type="date" id="inv-due-date" readonly class="w-full h-11 px-2 border border-slate-200 rounded-xl text-xs bg-slate-100 text-slate-400 cursor-not-allowed outline-none">
+                    </div>
+                </div>
+
+                <!-- Finansal Tutar, Durum ve Ödeme Yöntemi -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Tutar (₺)</label>
+                        <input type="number" id="inv-amount" placeholder="Tutar" required class="w-full h-11 px-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 outline-none font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Durum</label>
+                        <select id="inv-status" class="w-full h-11 px-2 border border-slate-200 rounded-xl text-xs bg-white focus:ring-2 focus:ring-indigo-500 outline-none font-semibold">
+                            <option value="Ödenmedi">Ödenmedi</option>
+                            <option value="Ödendi">Ödendi</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Ödeme Yöntemi</label>
+                        <select id="inv-payment-method" required class="w-full h-11 px-2 border border-slate-200 rounded-xl text-xs bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <option value="Gününde Havale">Banka Havalesi</option>
+                            <option value="Çek">Müşteri Çeki</option>
+                            <option value="Kredi Kartı">Kredi Kartı</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Fatura PDF Dosyası (İsteğe Bağlı)</label>
+                    <input type="file" id="inv-pdf" accept=".pdf" class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                    <p id="inv-current-file" class="text-[10px] text-indigo-600 font-semibold mt-1 hidden">✓ Önceki PDF belgesi kayıtlı.</p>
+                </div>
+                <div class="pt-4 flex justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('invoiceModal')" class="px-5 py-3 text-sm text-slate-500 hover:text-slate-700 font-semibold">Vazgeç</button>
+                    <button id="invoice-submit-btn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-6 py-3 rounded-xl shadow flex-1 sm:flex-initial">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: YENİ PEŞİNAT KAYDI -->
+    <div id="paymentModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-xl w-full max-w-md overflow-hidden max-h-[90vh] sm:max-h-none flex flex-col">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-bold text-lg text-slate-900">Peşinat / Avans Kaydı Oluştur</h3>
+                <button onclick="closeModal('paymentModal')" class="text-slate-400 hover:text-slate-600 p-2"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="handlePaymentSubmit(event)" class="p-5 space-y-4 overflow-y-auto flex-1 pb-16">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Ödemeyi Yapan Müşteri</label>
+                    <select id="pay-customer-id" required class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <!-- Müşteriler listelenecek -->
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Ödeme Tutarı (₺)</label>
+                        <input type="number" id="pay-amount" required placeholder="Örn: 5000" min="1" class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm font-extrabold focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Ödeme Tarihi</label>
+                        <input type="date" id="pay-date" required class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Ödeme Yöntemi</label>
+                    <select id="pay-method" required class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none font-semibold">
+                        <option value="Gününde Havale">Gününde Havale (Banka)</option>
+                        <option value="Çek">Çek (Vadeli Evrak)</option>
+                        <option value="Kredi Kartı">Kredi Kartı</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Açıklama / Makbuz Notu</label>
+                    <input type="text" id="pay-desc" placeholder="Örn: Sipariş Avansı..." class="w-full h-11 px-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div class="pt-4 flex justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('paymentModal')" class="px-5 py-3 text-sm text-slate-500 hover:text-slate-700 font-semibold">Vazgeç</button>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-6 py-3 rounded-xl shadow flex-1 sm:flex-initial">Peşinatı Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- YAZDIRMA VE ÖNİZLEME ALANI -->
+    <div id="printArea" class="hidden min-h-screen bg-white p-4 md:p-8 max-w-4xl mx-auto border shadow-xl relative">
+        <div id="print-content" class="space-y-6">
+            <!-- Dinamik Yazdırma Belgesi Gelecek -->
+        </div>
+        
+        <!-- YAZDIRMA KONTROL PANELİ -->
+        <div class="no-print mt-12 pt-6 border-t border-slate-100 flex items-center justify-end gap-3">
+            <button onclick="exitPrintMode()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm px-5 py-3 rounded-xl transition-all">
+                <i class="fa-solid fa-arrow-left mr-2"></i> Panele Geri Dön
+            </button>
+            <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-lg transition-all">
+                <i class="fa-solid fa-print mr-2"></i> Sadece Belgeyi Yazdır
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- HAFIZA VE VERİ YÖNETİMİ ---
+        let customers = JSON.parse(localStorage.getItem('crm_customers')) || [];
+        let orders = JSON.parse(localStorage.getItem('crm_orders')) || [];
+        let fasons = JSON.parse(localStorage.getItem('crm_fasons')) || [];
+        let invoices = JSON.parse(localStorage.getItem('crm_invoices')) || [];
+        let payments = JSON.parse(localStorage.getItem('crm_payments')) || []; // Cari peşinatlar
+
+        // Mobil Kanban Aktif Aşaması
+        let mobileActiveKanbanStage = 'acik';
+
+        // Varsayılan Test Verileri
+        if (customers.length === 0) {
+            customers = [
+                { id: "cust-1", name: "Hilton Otel Grubu", authorized: "Semih Çelik", phone: "05321112233", email: "semih@hilton.com", address: "Çankaya / Ankara" },
+                { id: "cust-2", name: "Metro Holding A.Ş.", authorized: "Gökçe Sayar", phone: "05334445566", email: "gokce@metro.com.tr", address: "Maslak / İstanbul" },
+                { id: "cust-3", name: "Kuzey İnşaat Ltd.", authorized: "Mustafa Demir", phone: "05445556677", email: "info@kuzeyinsaat.com", address: "Bornova / İzmir" }
+            ];
+            orders = [
+                { id: "ord-1", customerId: "cust-1", product: "Süprem Pamuk Tişört", fabric: "Likralı Penye", category: "ust", sizes: { XS: 10, S: 25, M: 40, L: 50, XL: 30, XXL: 15, '3XL': 10 }, qty: 180, price: 150, stage: "kesim", date: "2026-06-10" },
+                { id: "ord-2", customerId: "cust-2", product: "İşçi Pantolonu", fabric: "Polyester Gabardin", category: "alt", sizes: { '36': 10, '38': 20, '40': 35, '42': 40, '44': 30, '46': 15, '48': 10, '50': 5 }, qty: 165, price: 250, stage: "acik", date: "2026-06-12" },
+                { id: "ord-3", customerId: "cust-3", product: "Garson Bel Önlüğü", fabric: "Kanvas Su İtici", category: "ust", sizes: { S: 30, M: 50, L: 50, XL: 20 }, qty: 150, price: 120, stage: "teslim", date: "2026-06-01" }
+            ];
+            fasons = [
+                { id: "fas-1", company: "Zirve Dikim Atölyesi", product: "Süprem Pamuk Tişört", fabric: "Likralı Penye", category: "ust", sizes: { XS: 5, S: 10, M: 20, L: 20, XL: 10, XXL: 5 }, qty: 70, price: 110, date: "2026-06-11" }
+            ];
+            invoices = [
+                { id: "inv-1", invoiceNo: "FAT2026001", customerId: "cust-1", amount: 48500, date: "2026-06-05", dueDate: "2026-06-25", status: "Ödendi", paymentMethod: "Gününde Havale", pdfName: "fatura_hilton.pdf" },
+                { id: "inv-2", invoiceNo: "FAT2026002", customerId: "cust-2", amount: 62000, date: "2026-06-10", dueDate: "2026-06-30", status: "Önenmedi", paymentMethod: "Kredi Kartı", pdfName: "" }
+            ];
+            payments = [
+                { id: "pay-1", customerId: "cust-1", amount: 15000, date: "2026-06-08", paymentMethod: "Gününde Havale", description: "Proje Başlangıç Avansı" },
+                { id: "pay-2", customerId: "cust-2", amount: 20000, date: "2026-06-11", paymentMethod: "Kredi Kartı", description: "Sipariş Peşinatı" }
+            ];
+            saveAllToStorage();
+        }
+
+        function saveAllToStorage() {
+            localStorage.setItem('crm_customers', JSON.stringify(customers));
+            localStorage.setItem('crm_orders', JSON.stringify(orders));
+            localStorage.setItem('crm_fasons', JSON.stringify(fasons));
+            localStorage.setItem('crm_invoices', JSON.stringify(invoices));
+            localStorage.setItem('crm_payments', JSON.stringify(payments));
+        }
+
+        // --- SAYFA BAŞLANGICI ---
+        window.onload = function() {
+            const today = new Date();
+            const formattedDate = today.toLocaleDateString('tr-TR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('header-date').innerText = formattedDate;
+            document.getElementById('mobile-header-date').innerText = today.toLocaleDateString('tr-TR', { month: 'short', day: 'numeric' });
+            
+            // Alt Giyim Nümerik Beden Matrislerini Hazırla (36 - 64)
+            generateAltSizeInputs('order-alt-inputs-grid', 'ord-size-', 'ord-qty');
+            generateAltSizeInputs('fason-alt-inputs-grid', 'fas-size-', 'fas-qty');
+            
+            // UI'ı Başlat
+            renderAll();
+        }
+
+        // --- STREAMING_CHUNK: Formulating size inputs generators... ---
+        // Alt Giyim Beden Input Oluşturucu (Artı / Eksi Destekli)
+        function generateAltSizeInputs(containerId, inputPrefix, totalInputId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            for (let b = 36; b <= 64; b += 2) {
+                const col = document.createElement('div');
+                col.innerHTML = `
+                    <label class="block text-[10px] font-bold text-slate-400 text-center uppercase mb-1">${b}</label>
+                    <div class="flex items-center justify-between border border-slate-200 rounded-lg bg-white overflow-hidden">
+                        <button type="button" onclick="changeQty('${inputPrefix}${b}', -1, '${totalInputId}')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
+                        <input type="number" id="${inputPrefix}${b}" min="0" value="0" oninput="calculateTotalFromPrefix('${inputPrefix}', '${totalInputId}')" class="w-full text-center text-xs font-bold outline-none bg-transparent">
+                        <button type="button" onclick="changeQty('${inputPrefix}${b}', 1, '${totalInputId}')" class="w-9 h-9 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 flex items-center justify-center">+</button>
+                    </div>
+                `;
+                container.appendChild(col);
+            }
+        }
+
+        // Artı / Eksi Değer Değiştirme Yardımcısı (Klavyeyi Devre Dışı Bırakır)
+        function changeQty(inputId, delta, totalInputId) {
+            const input = document.getElementById(inputId);
+            if (input) {
+                let val = parseInt(input.value) || 0;
+                val = Math.max(0, val + delta);
+                input.value = val;
+                
+                if (totalInputId === 'ord-qty') {
+                    calculateOrderTotal();
+                } else if (totalInputId === 'fas-qty') {
+                    calculateFasonTotal();
+                }
+            }
+        }
+
+        // --- TOAST BİLDİRİMİ ---
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.innerText = message;
+            
+            if (type === 'success') {
+                toast.classList.replace('bg-rose-600', 'bg-emerald-600');
+            } else {
+                toast.classList.replace('bg-emerald-600', 'bg-rose-600');
+            }
+            
+            toast.classList.remove('translate-y-[-100px]', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-[-100px]', 'opacity-0');
+            }, 3000);
+        }
+
+        // --- SEKME DEĞİŞTİRME ---
+        function switchTab(tabId) {
+            document.querySelectorAll('main > div > section').forEach(sec => {
+                sec.classList.add('hidden');
+                sec.classList.remove('block');
+            });
+            
+            const activeSec = document.getElementById('tab-' + tabId);
+            if (activeSec) {
+                activeSec.classList.remove('hidden');
+                activeSec.classList.add('block');
+            }
+            
+            // Desktop Nav Active class
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-slate-800');
+            });
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-indigo-600', 'text-white');
+                activeBtn.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-slate-800');
+            }
+
+            // Mobile Nav Active class
+            const mobileTabs = ['dashboard', 'customers', 'orders', 'production'];
+            mobileTabs.forEach(t => {
+                const mTab = document.getElementById('m-tab-' + t);
+                if (mTab) {
+                    if (t === tabId) {
+                        mTab.classList.add('text-indigo-500');
+                        mTab.classList.remove('text-slate-400');
+                    } else {
+                        mTab.classList.remove('text-indigo-500');
+                        mTab.classList.add('text-slate-400');
+                    }
+                }
+            });
+        }
+
+        // Mobil Diğer Menüsünü Aç / Kapat
+        function toggleMobileMoreMenu() {
+            const menu = document.getElementById('mobileMoreMenu');
+            const sheet = menu.querySelector('div');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                setTimeout(() => {
+                    menu.classList.remove('opacity-0');
+                    sheet.classList.add('bottom-sheet-active');
+                    sheet.classList.remove('translate-y-full');
+                }, 50);
+            } else {
+                sheet.classList.remove('bottom-sheet-active');
+                sheet.classList.add('translate-y-full');
+                menu.classList.add('opacity-0');
+                setTimeout(() => {
+                    menu.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        // --- MODAL AÇ / KAPAT ---
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // --- GENEL RENDER VE VERİ BAĞLAMA ---
+        function renderAll() {
+            renderDashboard();
+            renderCustomers();
+            renderOrders();
+            renderProductionBoard();
+            renderFasons();
+            renderInvoices();
+            renderPayments();
+            updateCustomerDropdowns();
+        }
+
+        // --- STREAMING_CHUNK: Binding statistical formulas for dashboard metrics... ---
+        function renderDashboard() {
+            document.getElementById('stat-customers').innerText = customers.length;
+            
+            const activeOrders = orders.filter(o => o.stage !== 'teslim');
+            document.getElementById('stat-orders').innerText = activeOrders.length;
+            
+            // Yapılan Tahsilat (Gerçek peşinat/ödeme alımları toplamı)
+            const totalEarned = payments.reduce((sum, p) => sum + parseFloat(p.amount || 0), 0);
+            
+            // Toplam Faturalar
+            const totalInvoiced = invoices.reduce((sum, i) => sum + parseFloat(i.amount || 0), 0);
+            
+            // Bekleyen Tahsilat = Toplam Faturalar - Alınan Ödemeler
+            const totalPending = totalInvoiced - totalEarned;
+            
+            document.getElementById('stat-earnings').innerText = '₺' + totalEarned.toLocaleString('tr-TR');
+            document.getElementById('stat-pending').innerText = '₺' + (totalPending > 0 ? totalPending : 0).toLocaleString('tr-TR');
+
+            // Üretim Aşamaları Grafiği
+            const counts = { acik: 0, kesim: 0, dikim: 0, utu: 0, teslim: 0 };
+            orders.forEach(o => { counts[o.stage] = (counts[o.stage] || 0) + 1; });
+            
+            const totalStageOrders = orders.length || 1;
+            const progressContainer = document.getElementById('dashboard-production-stats');
+            progressContainer.innerHTML = `
+                ${renderProgressRow('Açık Siparişler', counts.acik, totalStageOrders, 'bg-slate-400')}
+                ${renderProgressRow('Kesim Aşaması', counts.kesim, totalStageOrders, 'bg-indigo-500')}
+                ${renderProgressRow('Dikim Aşaması', counts.dikim, totalStageOrders, 'bg-amber-500')}
+                ${renderProgressRow('Ütü & Paket Aşaması', counts.utu, totalStageOrders, 'bg-cyan-500')}
+                ${renderProgressRow('Teslim Edilenler', counts.teslim, totalStageOrders, 'bg-emerald-500')}
+            `;
+
+            // Vadesi Yaklaşan Ödenmemiş Faturalar
+            const urgentContainer = document.getElementById('dashboard-urgent-invoices');
+            const unpaidInvoices = invoices.filter(i => i.status !== 'Ödendi').sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+            
+            if (unpaidInvoices.length === 0) {
+                urgentContainer.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center font-medium">Bekleyen fatura bulunmuyor.</p>`;
+            } else {
+                urgentContainer.innerHTML = unpaidInvoices.map(inv => {
+                    const cust = customers.find(c => c.id === inv.customerId);
+                    const formattedDueDate = new Date(inv.dueDate).toLocaleDateString('tr-TR');
+                    return `
+                        <div class="flex items-center justify-between p-3 rounded-xl border border-rose-100 bg-rose-50/30">
+                            <div class="truncate">
+                                <p class="text-xs font-bold text-slate-900 truncate">${cust ? cust.name : 'Belirsiz Müşteri'}</p>
+                                <p class="text-[10px] text-slate-500 mt-0.5">Vade: ${formattedDueDate} • No: ${inv.invoiceNo}</p>
+                            </div>
+                            <div class="text-right ml-2">
+                                <span class="text-xs font-extrabold text-rose-600 whitespace-nowrap block">₺${parseFloat(inv.amount).toLocaleString('tr-TR')}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderProgressRow(label, val, total, colorClass) {
+            const pct = Math.round((val / total) * 100);
+            return `
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span class="text-slate-600">${label}</span>
+                        <span class="text-slate-900">${val} Sipariş (${pct}%)</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                        <div class="${colorClass} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Müşteri Açılır Kutularını Güncelleme
+        function updateCustomerDropdowns() {
+            const orderSelect = document.getElementById('ord-customer-id');
+            const invSelect = document.getElementById('inv-customer-id');
+            const paySelect = document.getElementById('pay-customer-id');
+            
+            const options = customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            orderSelect.innerHTML = options;
+            invSelect.innerHTML = options;
+            paySelect.innerHTML = options;
+        }
+
+        // --- MÜŞTERİ YÖNETİMİ ---
+        function renderCustomers() {
+            const tbody = document.getElementById('customer-list-body');
+            const cardsContainer = document.getElementById('customer-cards-container');
+            
+            // 1. Masaüstü Tablo Render
+            tbody.innerHTML = customers.map(c => `
+                <tr class="hover:bg-slate-50/50 transition-colors">
+                    <td class="p-4 font-bold text-slate-900">${c.name}</td>
+                    <td class="p-4 text-slate-600 font-medium">${c.authorized}</td>
+                    <td class="p-4 text-slate-600 font-mono">${c.phone}</td>
+                    <td class="p-4 text-slate-500 text-xs">${c.email || '-'}</td>
+                    <td class="p-4 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <button onclick="openCustomerDetail('${c.id}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5">
+                                <i class="fa-solid fa-folder-open text-[10px]"></i> Detay / Cari Hesap
+                            </button>
+                            <button onclick="editCustomer('${c.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2 rounded-lg transition-colors" title="Düzenle">
+                                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                            </button>
+                            <button onclick="deleteCustomer('${c.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 p-2 rounded-lg transition-colors" title="Sil">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            // 2. Mobil Kart Görünümü Render
+            cardsContainer.innerHTML = customers.map(c => `
+                <div class="p-4 space-y-3 bg-white">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm">${c.name}</h4>
+                            <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-user-tie mr-1 text-slate-400"></i>${c.authorized}</p>
+                        </div>
+                        <a href="tel:${c.phone}" class="w-9 h-9 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-phone text-xs"></i>
+                        </a>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px] text-slate-400 font-medium">
+                        <span class="bg-slate-100 px-2 py-1 rounded-md text-slate-600 font-mono">${c.phone}</span>
+                        ${c.email ? `<span class="bg-slate-100 px-2 py-1 rounded-md text-slate-600 truncate max-w-[150px]">${c.email}</span>` : ''}
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button onclick="openCustomerDetail('${c.id}')" class="flex-1 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-folder-open text-[10px]"></i> Detay / Cari
+                        </button>
+                        <button onclick="editCustomer('${c.id}')" class="w-10 h-9 bg-slate-100 text-slate-700 rounded-xl flex items-center justify-center" title="Düzenle">
+                            <i class="fa-solid fa-pen-to-square text-xs"></i>
+                        </button>
+                        <button onclick="deleteCustomer('${c.id}')" class="w-10 h-9 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center" title="Sil">
+                            <i class="fa-solid fa-trash text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openNewCustomerModal() {
+            document.getElementById('customer-modal-title').innerText = "Müşteri Ekle";
+            document.getElementById('edit-cust-id').value = '';
+            document.getElementById('cust-name').value = '';
+            document.getElementById('cust-authorized').value = '';
+            document.getElementById('cust-phone').value = '';
+            document.getElementById('cust-email').value = '';
+            document.getElementById('cust-address').value = '';
+            openModal('customerModal');
+        }
+
+        function editCustomer(id) {
+            const c = customers.find(x => x.id === id);
+            if (!c) return;
+            document.getElementById('customer-modal-title').innerText = "Müşteriyi Düzenle";
+            document.getElementById('edit-cust-id').value = c.id;
+            document.getElementById('cust-name').value = c.name;
+            document.getElementById('cust-authorized').value = c.authorized;
+            document.getElementById('cust-phone').value = c.phone;
+            document.getElementById('cust-email').value = c.email || '';
+            document.getElementById('cust-address').value = c.address || '';
+            openModal('customerModal');
+        }
+
+        function handleCustomerSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-cust-id').value;
+            const name = document.getElementById('cust-name').value;
+            const authorized = document.getElementById('cust-authorized').value;
+            const phone = document.getElementById('cust-phone').value;
+            const email = document.getElementById('cust-email').value;
+            const address = document.getElementById('cust-address').value;
+
+            if (editId) {
+                const idx = customers.findIndex(c => c.id === editId);
+                if (idx !== -1) {
+                    customers[idx] = { id: editId, name, authorized, phone, email, address };
+                    showToast('Müşteri bilgileri güncellendi.');
+                }
+            } else {
+                const newCust = { id: 'cust-' + Date.now(), name, authorized, phone, email, address };
+                customers.push(newCust);
+                showToast('Yeni müşteri başarıyla eklendi.');
+            }
+            
+            saveAllToStorage();
+            closeModal('customerModal');
+            renderAll();
+        }
+
+        function deleteCustomer(id) {
+            const hasAssociated = orders.some(o => o.customerId === id) || invoices.some(i => i.customerId === id) || payments.some(p => p.customerId === id);
+            if (hasAssociated) {
+                showToast('Bu müşteriye ait aktif sipariş, fatura veya peşinat kaydı var. Önce onları temizlemelisiniz!', 'error');
+                return;
+            }
+            customers = customers.filter(c => c.id !== id);
+            saveAllToStorage();
+            showToast('Müşteri kaydı kaldırıldı.');
+            renderAll();
+        }
+
+        function searchCustomers() {
+            const query = document.getElementById('cust-search').value.toLowerCase();
+            const rows = document.querySelectorAll('#customer-list-body tr');
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+            // Card filter
+            const cards = document.querySelectorAll('#customer-cards-container > div');
+            cards.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                card.style.display = text.includes(query) ? '' : 'none';
+            });
+        }
+
+        // --- MÜŞTERİ DETAY VE ENTEGRE CARI HESAP PANELİ ---
+        function openCustomerDetail(id) {
+            const c = customers.find(x => x.id === id);
+            if (!c) return;
+            
+            document.getElementById('det-cust-name').innerText = c.name;
+            document.getElementById('det-cust-meta').innerText = `Yetkili: ${c.authorized} | Tel: ${c.phone} | Adres: ${c.address || 'Girilmedi'}`;
+            
+            // --- 1. SÜTUN: İMALAT GEÇMİŞİ ---
+            const orderList = document.getElementById('det-order-list');
+            const custOrders = orders.filter(o => o.customerId === id);
+            if (custOrders.length === 0) {
+                orderList.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center font-medium">Bu firmaya ait imalat siparişi bulunamadı.</p>`;
+            } else {
+                orderList.innerHTML = custOrders.map(o => {
+                    let badgeClass = 'bg-slate-100 text-slate-700';
+                    let stageText = 'Açık Sipariş';
+                    if (o.stage === 'kesim') { badgeClass = 'bg-indigo-100 text-indigo-700'; stageText = 'Kesimde'; }
+                    else if (o.stage === 'dikim') { badgeClass = 'bg-amber-100 text-amber-700'; stageText = 'Dikimde'; }
+                    else if (o.stage === 'utu') { badgeClass = 'bg-cyan-100 text-cyan-700'; stageText = 'Ütü & Paket'; }
+                    else if (o.stage === 'teslim') { badgeClass = 'bg-emerald-100 text-emerald-700'; stageText = 'Teslim Edildi'; }
+
+                    const sizeDetailStr = Object.entries(o.sizes || {})
+                        .filter(([_, val]) => val > 0)
+                        .map(([sz, val]) => `<span class="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-bold">${sz}:${val}</span>`)
+                        .join(' ');
+
+                    const totalPrice = (o.price || 0) * (o.qty || 0);
+
+                    return `
+                        <div class="p-3 border border-slate-100 rounded-xl space-y-2 hover:border-slate-200 transition-all bg-white">
+                            <div class="flex items-center justify-between">
+                                <h5 class="font-bold text-xs text-slate-900">${o.product}</h5>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${stageText}</span>
+                            </div>
+                            <p class="text-[10px] text-slate-500 font-semibold uppercase">Kumaş: ${o.fabric} • Adet: ${o.qty} • Toplam: ₺${totalPrice.toLocaleString('tr-TR')}</p>
+                            <div class="flex flex-wrap gap-1">${sizeDetailStr || '-'}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            // --- 2. SÜTUN: CARI HESAP & PEŞİNAT / FATURA ÖZETİ ---
+            const custInvoices = invoices.filter(i => i.customerId === id);
+            const custPayments = payments.filter(p => p.customerId === id);
+
+            const totalInvoicesSum = custInvoices.reduce((sum, inv) => sum + parseFloat(inv.amount || 0), 0);
+            const totalPaymentsSum = custPayments.reduce((sum, pay) => sum + parseFloat(pay.amount || 0), 0);
+            const netCariBalance = totalInvoicesSum - totalPaymentsSum;
+
+            // Cari Hesap Özet Rakamlarını Yazdır
+            document.getElementById('det-total-invoices').innerText = '₺' + totalInvoicesSum.toLocaleString('tr-TR');
+            document.getElementById('det-total-payments').innerText = '₺' + totalPaymentsSum.toLocaleString('tr-TR');
+            document.getElementById('det-total-balance').innerText = '₺' + (netCariBalance > 0 ? netCariBalance : 0).toLocaleString('tr-TR');
+            
+            if (netCariBalance <= 0 && totalInvoicesSum > 0) {
+                document.getElementById('det-total-balance').className = "text-xs md:text-sm font-black text-emerald-600";
+            } else {
+                document.getElementById('det-total-balance').className = "text-xs md:text-sm font-black text-rose-600";
+            }
+
+            // Faturalar Alt Listesi
+            const invoiceList = document.getElementById('det-invoice-list');
+            if (custInvoices.length === 0) {
+                invoiceList.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Fatura bulunmuyor.</p>`;
+            } else {
+                invoiceList.innerHTML = custInvoices.map(inv => {
+                    let badgeClass = inv.status === 'Ödendi' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
+                    return `
+                        <div class="p-2 border border-slate-100 rounded-lg flex items-center justify-between text-xs bg-white">
+                            <div>
+                                <span class="font-bold text-slate-900">${inv.invoiceNo}</span>
+                                <span class="text-slate-400 text-[10px] ml-1">(${new Date(inv.date).toLocaleDateString('tr-TR')})</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-extrabold text-slate-700">₺${parseFloat(inv.amount).toLocaleString('tr-TR')}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase ${badgeClass}">${inv.status}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Peşinat Tahsilatları Alt Listesi
+            const paymentList = document.getElementById('det-payment-list');
+            if (custPayments.length === 0) {
+                paymentList.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Kayıtlı peşinat tahsilatı bulunmuyor.</p>`;
+            } else {
+                paymentList.innerHTML = custPayments.map(pay => {
+                    let payMethodIcon = "fa-money-bill-transfer";
+                    if (pay.paymentMethod === "Kredi Kartı") payMethodIcon = "fa-credit-card";
+                    else if (pay.paymentMethod === "Çek") payMethodIcon = "fa-money-check-dollar";
+                    
+                    return `
+                        <div class="p-2 border border-emerald-100 rounded-lg flex items-center justify-between text-xs bg-emerald-50/20">
+                            <div class="truncate">
+                                <p class="font-bold text-emerald-800 text-[11px] truncate">${pay.description || 'Peşinat Alımı'}</p>
+                                <span class="text-slate-400 text-[9px] font-semibold"><i class="fa-solid ${payMethodIcon} mr-1"></i>${new Date(pay.date).toLocaleDateString('tr-TR')}</span>
+                            </div>
+                            <span class="font-black text-emerald-600 whitespace-nowrap ml-2">+₺${parseFloat(pay.amount).toLocaleString('tr-TR')}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            openModal('customerDetailModal');
+        }
+
+        // --- SİPARİŞ ALTYAPISI VE BEDEN GİRİŞLERİ ---
+        function toggleOrderSizeInputs() {
+            const category = document.getElementById('order-category').value;
+            if (category === 'ust') {
+                document.getElementById('order-ust-sizes').classList.remove('hidden');
+                document.getElementById('order-alt-sizes').classList.add('hidden');
+            } else {
+                document.getElementById('order-ust-sizes').classList.add('hidden');
+                document.getElementById('order-alt-sizes').classList.remove('hidden');
+            }
+            calculateOrderTotal();
+        }
+
+        function calculateOrderTotal() {
+            calculateTotalFromPrefix('ord-size-', 'ord-qty');
+        }
+
+        function calculateTotalFromPrefix(prefix, totalInputId) {
+            let sum = 0;
+            const categoryElementId = prefix === 'ord-size-' ? 'order-category' : 'fas-category';
+            const category = document.getElementById(categoryElementId).value;
+
+            if (category === 'ust') {
+                const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
+                sizes.forEach(sz => {
+                    const inp = document.getElementById(prefix + sz);
+                    if (inp) sum += parseInt(inp.value) || 0;
+                });
+            } else {
+                for (let b = 36; b <= 64; b += 2) {
+                    const inp = document.getElementById(prefix + b);
+                    if (inp) sum += parseInt(inp.value) || 0;
+                }
+            }
+            document.getElementById(totalInputId).value = sum;
+        }
+
+        function searchOrders() {
+            const query = document.getElementById('order-search').value.toLowerCase();
+            const rows = document.querySelectorAll('#order-list-body tr');
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+            // Card filter
+            const cards = document.querySelectorAll('#order-cards-container > div');
+            cards.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                card.style.display = text.includes(query) ? '' : 'none';
+            });
+        }
+
+        // --- SİPARİŞ LİSTESİ RENDER (Tablo + Kart Entegrasyonu) ---
+        function renderOrders() {
+            const tbody = document.getElementById('order-list-body');
+            const cardsContainer = document.getElementById('order-cards-container');
+
+            // 1. Masaüstü Tablo Render
+            tbody.innerHTML = orders.map(o => {
+                const cust = customers.find(c => c.id === o.customerId);
+                let badgeClass = 'bg-slate-100 text-slate-700';
+                let stageText = 'Açık Sipariş';
+                if (o.stage === 'kesim') { badgeClass = 'bg-indigo-100 text-indigo-700'; stageText = 'Kesimde'; }
+                else if (o.stage === 'dikim') { badgeClass = 'bg-amber-100 text-amber-700'; stageText = 'Dikimde'; }
+                else if (o.stage === 'utu') { badgeClass = 'bg-cyan-100 text-cyan-700'; stageText = 'Ütü & Paket'; }
+                else if (o.stage === 'teslim') { badgeClass = 'bg-emerald-100 text-emerald-700'; stageText = 'Teslim Edildi'; }
+
+                const sizeDetails = Object.entries(o.sizes || {})
+                    .filter(([_, val]) => val > 0)
+                    .map(([sz, val]) => `<span class="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-bold">${sz}:${val}</span>`)
+                    .join(' ');
+
+                const totalPrice = (o.price || 0) * (o.qty || 0);
+
+                return `
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="p-4 font-bold text-slate-900">${cust ? cust.name : 'Silinmiş Müşteri'}</td>
+                        <td class="p-4 font-medium text-slate-700">${o.product}</td>
+                        <td class="p-4 text-slate-500 font-semibold text-xs uppercase">${o.fabric} • ${o.category === 'ust' ? 'Üst' : 'Alt'}</td>
+                        <td class="p-4 max-w-xs"><div class="flex flex-wrap gap-1">${sizeDetails || '-'}</div></td>
+                        <td class="p-4">
+                            <div class="text-xs">
+                                <span class="text-slate-900 font-bold block">₺${parseFloat(o.price || 0).toLocaleString('tr-TR')} / Adet</span>
+                                <span class="text-indigo-600 font-extrabold block">Top: ₺${totalPrice.toLocaleString('tr-TR')}</span>
+                            </div>
+                        </td>
+                        <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${stageText}</span></td>
+                        <td class="p-4 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <button onclick="printOrderSheet('${o.id}')" class="bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1">
+                                    <i class="fa-solid fa-print"></i> Yazdır
+                                </button>
+                                <button onclick="editOrder('${o.id}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 p-2 rounded-lg transition-colors" title="Düzenle">
+                                    <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                </button>
+                                <button onclick="deleteOrder('${o.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 p-2 rounded-lg transition-colors" title="Sil">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // 2. Mobil Kart Render
+            cardsContainer.innerHTML = orders.map(o => {
+                const cust = customers.find(c => c.id === o.customerId);
+                let badgeClass = 'bg-slate-100 text-slate-700';
+                let stageText = 'Açık';
+                if (o.stage === 'kesim') { badgeClass = 'bg-indigo-100 text-indigo-700'; stageText = 'Kesimde'; }
+                else if (o.stage === 'dikim') { badgeClass = 'bg-amber-100 text-amber-700'; stageText = 'Dikimde'; }
+                else if (o.stage === 'utu') { badgeClass = 'bg-cyan-100 text-cyan-700'; stageText = 'Ütü & Paket'; }
+                else if (o.stage === 'teslim') { badgeClass = 'bg-emerald-100 text-emerald-700'; stageText = 'Teslim Edildi'; }
+
+                const sizeDetails = Object.entries(o.sizes || {})
+                    .filter(([_, val]) => val > 0)
+                    .map(([sz, val]) => `<span class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded text-[10px] font-bold">${sz}:${val}</span>`)
+                    .join(' ');
+
+                const totalPrice = (o.price || 0) * (o.qty || 0);
+
+                return `
+                    <div class="p-4 space-y-3 bg-white">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-[10px] font-bold text-slate-400 tracking-wider uppercase">${cust ? cust.name : 'Müşteri'}</span>
+                                <h4 class="font-bold text-slate-900 text-sm mt-0.5">${o.product}</h4>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${stageText}</span>
+                        </div>
+                        
+                        <div class="p-2.5 bg-slate-50 rounded-xl space-y-1.5 text-xs text-slate-600">
+                            <p class="font-semibold uppercase text-[10px] text-slate-400">Detaylar</p>
+                            <p>Kumaş: <span class="font-bold text-slate-800">${o.fabric}</span></p>
+                            <p>Toplam Sipariş: <span class="font-bold text-slate-800">${o.qty} Adet</span></p>
+                            <p>Finansal Tutar: <span class="font-bold text-indigo-600">₺${totalPrice.toLocaleString('tr-TR')} (₺${o.price}/Adet)</span></p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1 p-1 bg-slate-100/50 rounded-lg">${sizeDetails || '-'}</div>
+
+                        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                            <button onclick="printOrderSheet('${o.id}')" class="flex-1 py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-print"></i> Yazdır
+                            </button>
+                            <button onclick="editOrder('${o.id}')" class="w-10 h-9 bg-slate-100 text-slate-700 rounded-xl flex items-center justify-center">
+                                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                            </button>
+                            <button onclick="deleteOrder('${o.id}')" class="w-10 h-9 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- SİPARİŞ FORM SUBMIT & MODAL ---
+        function openNewOrderModal() {
+            document.getElementById('order-modal-title').innerText = "Sipariş Kayıt";
+            document.getElementById('edit-ord-id').value = '';
+            document.getElementById('ord-product').value = '';
+            document.getElementById('ord-fabric').value = '';
+            document.getElementById('ord-price').value = '';
+            document.getElementById('order-category').value = 'ust';
+            
+            const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
+            sizes.forEach(sz => { document.getElementById('ord-size-' + sz).value = 0; });
+            for (let b = 36; b <= 64; b += 2) {
+                const inp = document.getElementById('ord-size-' + b);
+                if (inp) inp.value = 0;
+            }
+            
+            document.getElementById('ord-qty').value = 0;
+            toggleOrderSizeInputs();
+            openModal('orderModal');
+        }
+
+        function editOrder(id) {
+            const o = orders.find(x => x.id === id);
+            if (!o) return;
+            document.getElementById('order-modal-title').innerText = "Siparişi Düzenle";
+            document.getElementById('edit-ord-id').value = o.id;
+            document.getElementById('ord-customer-id').value = o.customerId;
+            document.getElementById('ord-product').value = o.product;
+            document.getElementById('ord-fabric').value = o.fabric;
+            document.getElementById('ord-price').value = o.price || '';
+            document.getElementById('order-category').value = o.category || 'ust';
+            
+            const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
+            sizes.forEach(sz => { document.getElementById('ord-size-' + sz).value = 0; });
+            for (let b = 36; b <= 64; b += 2) {
+                const inp = document.getElementById('ord-size-' + b);
+                if (inp) inp.value = 0;
+            }
+
+            Object.entries(o.sizes || {}).forEach(([sz, val]) => {
+                const inp = document.getElementById('ord-size-' + sz);
+                if (inp) inp.value = val;
+            });
+
+            document.getElementById('ord-qty').value = o.qty;
+            toggleOrderSizeInputs();
+            openModal('orderModal');
+        }
+
+        function handleOrderSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-ord-id').value;
+            const customerId = document.getElementById('ord-customer-id').value;
+            const product = document.getElementById('ord-product').value;
+            const fabric = document.getElementById('ord-fabric').value;
+            const category = document.getElementById('order-category').value;
+            const qty = parseInt(document.getElementById('ord-qty').value) || 0;
+            const price = parseFloat(document.getElementById('ord-price').value) || 0;
+
+            const sizes = {};
+            if (category === 'ust') {
+                ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'].forEach(sz => {
+                    sizes[sz] = parseInt(document.getElementById('ord-size-' + sz).value) || 0;
+                });
+            } else {
+                for (let b = 36; b <= 64; b += 2) {
+                    sizes[b] = parseInt(document.getElementById('ord-size-' + b).value) || 0;
+                }
+            }
+
+            if (editId) {
+                const idx = orders.findIndex(o => o.id === editId);
+                if (idx !== -1) {
+                    orders[idx] = { ...orders[idx], customerId, product, fabric, category, sizes, qty, price };
+                    showToast('Sipariş başarıyla güncellendi.');
+                }
+            } else {
+                const newOrder = {
+                    id: 'ord-' + Date.now(),
+                    customerId, product, fabric, category, sizes, qty, price,
+                    stage: 'acik',
+                    date: new Date().toISOString().split('T')[0]
+                };
+                orders.push(newOrder);
+                showToast('Yeni sipariş kaydı başarıyla oluşturuldu.');
+            }
+
+            saveAllToStorage();
+            closeModal('orderModal');
+            renderAll();
+        }
+
+        function deleteOrder(id) {
+            orders = orders.filter(o => o.id !== id);
+            saveAllToStorage();
+            showToast('Sipariş kaydı listeden silindi.');
+            renderAll();
+        }
+
+        // --- MOBİL KANBAN AŞAMA SEÇİCİ KONTROLÜ ---
+        function setMobileKanbanStage(stage) {
+            mobileActiveKanbanStage = stage;
+            
+            // Tüm aşama buton renklerini sıfırla
+            document.querySelectorAll('.m-stage-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('bg-white', 'text-slate-600');
+            });
+            
+            // Aktif butonu boya
+            const activeMBtn = document.getElementById('m-btn-' + stage);
+            if (activeMBtn) {
+                activeMBtn.classList.add('bg-indigo-600', 'text-white');
+                activeMBtn.classList.remove('bg-white', 'text-slate-600');
+            }
+            
+            renderProductionBoard();
+        }
+
+        // --- ÜRETİM TAKİP KANBAN TAHTASI ---
+        function renderProductionBoard() {
+            const colAcik = document.getElementById('col-acik');
+            const colKesim = document.getElementById('col-kesim');
+            const colContentDikim = document.getElementById('col-dikim');
+            const colUtu = document.getElementById('col-utu');
+            const colTeslim = document.getElementById('col-teslim');
+
+            colAcik.innerHTML = '';
+            colKesim.innerHTML = '';
+            colContentDikim.innerHTML = '';
+            colUtu.innerHTML = '';
+            colTeslim.innerHTML = '';
+
+            let cAcik = 0, cKesim = 0, cDikim = 0, cUtu = 0, cTeslim = 0;
+
+            orders.forEach(o => {
+                const cust = customers.find(c => c.id === o.customerId);
+                const sizeList = Object.entries(o.sizes || {})
+                    .filter(([_, val]) => val > 0)
+                    .map(([sz, val]) => `<span class="bg-white/70 px-1 py-0.5 rounded text-[9px] font-bold text-slate-700">${sz}:${val}</span>`)
+                    .join(' ');
+
+                const totalPrice = (o.price || 0) * (o.qty || 0);
+
+                const cardHtml = `
+                    <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm space-y-3 hover:shadow-md transition-shadow">
+                        <div class="space-y-1">
+                            <h5 class="font-extrabold text-xs text-slate-900 truncate" title="${cust ? cust.name : 'Müşteri'}">${cust ? cust.name : 'Silinmiş Müşteri'}</h5>
+                            <p class="text-[11px] text-slate-500 font-semibold">${o.product}</p>
+                            <p class="text-[9px] text-indigo-600 font-bold uppercase">Tutar: ₺${totalPrice.toLocaleString('tr-TR')} (₺${o.price || 0}/Adet)</p>
+                            <p class="text-[9px] text-slate-400 font-bold uppercase">Kumaş: ${o.fabric} • Adet: ${o.qty}</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1 p-1 bg-slate-50 rounded-lg">${sizeList || '-'}</div>
+                        
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                            ${renderKanbanButtons(o)}
+                        </div>
+                    </div>
+                `;
+
+                if (o.stage === 'acik') { colAcik.innerHTML += cardHtml; cAcik++; }
+                else if (o.stage === 'kesim') { colKesim.innerHTML += cardHtml; cKesim++; }
+                else if (o.stage === 'dikim') { colContentDikim.innerHTML += cardHtml; cDikim++; }
+                else if (o.stage === 'utu') { colUtu.innerHTML += cardHtml; cUtu++; }
+                else if (o.stage === 'teslim') { colTeslim.innerHTML += cardHtml; cTeslim++; }
+            });
+
+            // Masaüstü Sayaçları
+            document.getElementById('count-acik').innerText = cAcik;
+            document.getElementById('count-kesim').innerText = cKesim;
+            document.getElementById('count-dikim').innerText = cDikim;
+            document.getElementById('count-utu').innerText = cUtu;
+            document.getElementById('count-teslim').innerText = cTeslim;
+
+            // Mobil Sayaçlar
+            document.getElementById('m-count-acik').innerText = cAcik;
+            document.getElementById('m-count-kesim').innerText = cKesim;
+            document.getElementById('m-count-dikim').innerText = cDikim;
+            document.getElementById('m-count-utu').innerText = cUtu;
+            document.getElementById('m-count-teslim').innerText = cTeslim;
+
+            // --- MOBİL KANBAN KOLON GİZLEME / GÖSTERME KONTROLÜ ---
+            const columns = {
+                'acik': document.getElementById('col-acik-container'),
+                'kesim': document.getElementById('col-kesim-container'),
+                'dikim': document.getElementById('col-dikim-container'),
+                'utu': document.getElementById('col-utu-container'),
+                'teslim': document.getElementById('col-teslim-container')
+            };
+
+            // Eğer genişlik mobil ise sadece seçili sütunu göster, geniş ekranda hepsini göster
+            if (window.innerWidth < 1024) {
+                Object.keys(columns).forEach(st => {
+                    if (st === mobileActiveKanbanStage) {
+                        columns[st].style.display = 'flex';
+                    } else {
+                        columns[st].style.display = 'none';
+                    }
+                });
+            } else {
+                Object.keys(columns).forEach(st => {
+                    columns[st].style.display = 'flex';
+                });
+            }
+        }
+
+        // Çift Yönlü İleri/Geri Kanban Kontrolleri
+        function renderKanbanButtons(o) {
+            if (o.stage === 'acik') {
+                return `
+                    <span class="text-[10px] font-bold text-slate-400 italic">Hazırlık</span>
+                    <button onclick="moveOrderStage('${o.id}', 'kesim')" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[10px] py-1.5 rounded-lg shadow-sm flex items-center justify-center gap-1 transition-all">
+                        Kesime Gönder <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                `;
+            } else if (o.stage === 'kesim') {
+                return `
+                    <button onclick="moveOrderStage('${o.id}', 'acik')" class="bg-slate-100 hover:bg-slate-200 text-slate-500 p-1.5 rounded-lg" title="Geri Al"><i class="fa-solid fa-arrow-left"></i></button>
+                    <button onclick="moveOrderStage('${o.id}', 'dikim')" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-[10px] py-1.5 rounded-lg shadow-sm flex items-center justify-center gap-1 transition-all">
+                        Dikime Gönder <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                `;
+            } else if (o.stage === 'dikim') {
+                return `
+                    <button onclick="moveOrderStage('${o.id}', 'kesim')" class="bg-slate-100 hover:bg-slate-200 text-slate-500 p-1.5 rounded-lg" title="Geri Al"><i class="fa-solid fa-arrow-left"></i></button>
+                    <button onclick="moveOrderStage('${o.id}', 'utu')" class="flex-1 bg-cyan-500 hover:bg-cyan-600 text-white font-extrabold text-[10px] py-1.5 rounded-lg shadow-sm flex items-center justify-center gap-1 transition-all">
+                        Ütü / Pakete Al <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                `;
+            } else if (o.stage === 'utu') {
+                return `
+                    <button onclick="moveOrderStage('${o.id}', 'dikim')" class="bg-slate-100 hover:bg-slate-200 text-slate-500 p-1.5 rounded-lg" title="Geri Al"><i class="fa-solid fa-arrow-left"></i></button>
+                    <button onclick="moveOrderStage('${o.id}', 'teslim')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[10px] py-1.5 rounded-lg shadow-sm flex items-center justify-center gap-1 transition-all">
+                        Teslim Et <i class="fa-solid fa-circle-check"></i>
+                    </button>
+                `;
+            } else if (o.stage === 'teslim') {
+                return `
+                    <button onclick="moveOrderStage('${o.id}', 'utu')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-[10px] py-1.5 rounded-lg flex items-center justify-center gap-1 transition-all">
+                        <i class="fa-solid fa-arrow-left"></i> Teslimatı Geri Al
+                    </button>
+                `;
+            }
+        }
+
+        function moveOrderStage(id, targetStage) {
+            const idx = orders.findIndex(o => o.id === id);
+            if (idx !== -1) {
+                orders[idx].stage = targetStage;
+                saveAllToStorage();
+                showToast(`Sipariş süreci ${targetStage === 'teslim' ? 'başarıyla tamamlandı' : 'güncellendi'}.`);
+                renderAll();
+            }
+        }
+
+        // Ekran boyutu değiştiğinde Kanban Sütunlarını tekrar dengeler
+        window.onresize = function() {
+            renderProductionBoard();
+        }
+
+        // --- FASON SEVK VE GÖNDERİM TAKİBİ ---
+        function toggleFasonSizeInputs() {
+            const category = document.getElementById('fas-category').value;
+            if (category === 'ust') {
+                document.getElementById('fason-ust-sizes').classList.remove('hidden');
+                document.getElementById('fason-alt-sizes').classList.add('hidden');
+            } else {
+                document.getElementById('fason-ust-sizes').classList.add('hidden');
+                document.getElementById('fason-alt-sizes').classList.remove('hidden');
+            }
+            calculateFasonTotal();
+        }
+
+        function calculateFasonTotal() {
+            calculateTotalFromPrefix('fas-size-', 'fas-qty');
+        }
+
+        function renderFasons() {
+            const tbody = document.getElementById('fason-list-body');
+            const cardsContainer = document.getElementById('fason-cards-container');
+
+            // 1. Masaüstü Tablo Render
+            tbody.innerHTML = fasons.map(f => `
+                <tr class="hover:bg-slate-50/50 transition-colors">
+                    <td class="p-4 font-mono text-xs text-slate-500">${new Date(f.date).toLocaleDateString('tr-TR')}</td>
+                    <td class="p-4 font-bold text-slate-900">${f.company}</td>
+                    <td class="p-4 font-semibold text-slate-700">${f.product}</td>
+                    <td class="p-4 text-slate-500 text-xs">${f.fabric} • ${f.category === 'ust' ? 'Üst' : 'Alt'}</td>
+                    <td class="p-4 font-extrabold text-indigo-600">${f.qty} Adet</td>
+                    <td class="p-4 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <button onclick="printFasonSheet('${f.id}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1">
+                                <i class="fa-solid fa-print"></i> Belge / Yazdır
+                            </button>
+                            <button onclick="editFason('${f.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2 rounded-lg transition-colors" title="Düzenle">
+                                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                            </button>
+                            <button onclick="deleteFason('${f.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 p-2 rounded-lg transition-colors" title="Sil">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            // 2. Mobil Kart Render
+            cardsContainer.innerHTML = fasons.map(f => `
+                <div class="p-4 space-y-3 bg-white">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-[10px] font-bold text-slate-400 font-mono block">${new Date(f.date).toLocaleDateString('tr-TR')}</span>
+                            <h4 class="font-bold text-slate-900 text-sm mt-0.5">${f.company}</h4>
+                        </div>
+                        <span class="bg-indigo-50 text-indigo-700 px-2 py-1 rounded-md text-[10px] font-bold">${f.qty} Adet</span>
+                    </div>
+                    <div class="text-xs text-slate-500 space-y-1">
+                        <p>Ürün: <span class="font-bold text-slate-800">${f.product}</span></p>
+                        <p>Kumaş: <span class="font-semibold text-slate-800">${f.fabric}</span></p>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button onclick="printFasonSheet('${f.id}')" class="flex-1 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-print"></i> Sevk Fişi Yazdır
+                        </button>
+                        <button onclick="editFason('${f.id}')" class="w-10 h-9 bg-slate-100 text-slate-700 rounded-xl flex items-center justify-center">
+                            <i class="fa-solid fa-pen-to-square text-xs"></i>
+                        </button>
+                        <button onclick="deleteFason('${f.id}')" class="w-10 h-9 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center">
+                            <i class="fa-solid fa-trash text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openNewFasonModal() {
+            document.getElementById('fason-modal-title').innerText = "Fason Gönderi Kaydı";
+            document.getElementById('edit-fas-id').value = '';
+            document.getElementById('fas-company').value = '';
+            document.getElementById('fas-product').value = '';
+            document.getElementById('fas-fabric').value = '';
+            document.getElementById('fas-category').value = 'ust';
+            document.getElementById('fas-price').value = '';
+            
+            const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
+            sizes.forEach(sz => { document.getElementById('fas-size-' + sz).value = 0; });
+            for (let b = 36; b <= 64; b += 2) {
+                const inp = document.getElementById('fas-size-' + b);
+                if (inp) inp.value = 0;
+            }
+
+            document.getElementById('fas-qty').value = 0;
+            toggleFasonSizeInputs();
+            openModal('fasonModal');
+        }
+
+        function editFason(id) {
+            const f = fasons.find(x => x.id === id);
+            if (!f) return;
+            document.getElementById('fason-modal-title').innerText = "Fason Gönderisini Düzenle";
+            document.getElementById('edit-fas-id').value = f.id;
+            document.getElementById('fas-company').value = f.company;
+            document.getElementById('fas-product').value = f.product;
+            document.getElementById('fas-fabric').value = f.fabric;
+            document.getElementById('fas-category').value = f.category || 'ust';
+            document.getElementById('fas-price').value = f.price;
+
+            const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
+            sizes.forEach(sz => { document.getElementById('fas-size-' + sz).value = 0; });
+            for (let b = 36; b <= 64; b += 2) {
+                const inp = document.getElementById('fas-size-' + b);
+                if (inp) inp.value = 0;
+            }
+
+            Object.entries(f.sizes || {}).forEach(([sz, val]) => {
+                const inp = document.getElementById('fas-size-' + sz);
+                if (inp) inp.value = val;
+            });
+
+            document.getElementById('fas-qty').value = f.qty;
+            toggleFasonSizeInputs();
+            openModal('fasonModal');
+        }
+
+        function handleFasonSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-fas-id').value;
+            const company = document.getElementById('fas-company').value;
+            const product = document.getElementById('fas-product').value;
+            const fabric = document.getElementById('fas-fabric').value;
+            const category = document.getElementById('fas-category').value;
+            const qty = parseInt(document.getElementById('fas-qty').value) || 0;
+            const price = parseFloat(document.getElementById('fas-price').value) || 0;
+
+            const sizes = {};
+            if (category === 'ust') {
+                ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'].forEach(sz => {
+                    sizes[sz] = parseInt(document.getElementById('fas-size-' + sz).value) || 0;
+                });
+            } else {
+                for (let b = 36; b <= 64; b += 2) {
+                    sizes[b] = parseInt(document.getElementById('fas-size-' + b).value) || 0;
+                }
+            }
+
+            if (editId) {
+                const idx = fasons.findIndex(f => f.id === editId);
+                if (idx !== -1) {
+                    fasons[idx] = { ...fasons[idx], company, product, fabric, category, sizes, qty, price };
+                    showToast('Fason kayıt güncellendi.');
+                }
+            } else {
+                const newFas = {
+                    id: 'fas-' + Date.now(),
+                    company, product, fabric, category, sizes, qty, price,
+                    date: new Date().toISOString().split('T')[0]
+                };
+                fasons.push(newFas);
+                showToast('Fason sevk sevkiyat kaydı eklendi.');
+            }
+
+            saveAllToStorage();
+            closeModal('fasonModal');
+            renderAll();
+        }
+
+        function deleteFason(id) {
+            fasons = fasons.filter(f => f.id !== id);
+            saveAllToStorage();
+            showToast('Fason sevk kaydı kaldırıldı.');
+            renderAll();
+        }
+
+        // --- FATURA VE VADE TARİHİ OTOMATİK HESAPLAMA ---
+        function calculateDueDate() {
+            const dateInput = document.getElementById('inv-date').value;
+            const daysInput = document.getElementById('inv-due-days').value;
+            const dueDateInput = document.getElementById('inv-due-date');
+            
+            if (dateInput && daysInput !== '') {
+                const date = new Date(dateInput);
+                date.setDate(date.getDate() + parseInt(daysInput));
+                const yyyy = date.getFullYear();
+                let mm = date.getMonth() + 1;
+                let dd = date.getDate();
+                if (dd < 10) dd = '0' + dd;
+                if (mm < 10) mm = '0' + mm;
+                dueDateInput.value = yyyy + '-' + mm + '-' + dd;
+            } else {
+                dueDateInput.value = '';
+            }
+        }
+
+        // Seçilen müşterinin mevcut tüm ödeme/peşinat miktarını fatura ekranında gösterir
+        function updateInvoiceCustomerInfo() {
+            const customerId = document.getElementById('inv-customer-id').value;
+            const infoBox = document.getElementById('inv-cust-pesinat-info');
+            const totalSpan = document.getElementById('inv-cust-pesinat-total');
+
+            if (!customerId) {
+                infoBox.classList.add('hidden');
+                return;
+            }
+
+            const customerPayments = payments.filter(p => p.customerId === customerId);
+            const totalPaidAmount = customerPayments.reduce((sum, p) => sum + parseFloat(p.amount || 0), 0);
+
+            if (totalPaidAmount > 0) {
+                totalSpan.innerText = '₺' + totalPaidAmount.toLocaleString('tr-TR');
+                infoBox.classList.remove('hidden');
+            } else {
+                infoBox.classList.add('hidden');
+            }
+        }
+
+        // --- BİLÂNÇO FATURALAR LİSTESİ RENDER ---
+        function renderInvoices() {
+            const tbody = document.getElementById('invoice-list-body');
+            const cardsContainer = document.getElementById('invoice-cards-container');
+
+            // 1. Masaüstü Tablo Render
+            tbody.innerHTML = invoices.map(i => {
+                const cust = customers.find(c => c.id === i.customerId);
+                let badgeClass = i.status === 'Ödendi' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
+
+                let pdfAction = `<span class="text-slate-300 text-xs">-</span>`;
+                if (i.pdfName) {
+                    pdfAction = `
+                        <button onclick="downloadPDFSimulated('${i.invoiceNo}')" class="text-rose-600 hover:text-rose-800 text-xs font-semibold flex items-center gap-1">
+                            <i class="fa-solid fa-file-pdf"></i> İndir
+                        </button>
+                    `;
+                }
+
+                let pmIcon = "fa-money-bill-transfer";
+                if (i.paymentMethod === "Kredi Kartı") pmIcon = "fa-credit-card";
+                else if (i.paymentMethod === "Çek") pmIcon = "fa-money-check-dollar";
+
+                return `
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="p-4 font-mono font-bold text-slate-900">${i.invoiceNo}</td>
+                        <td class="p-4 font-semibold text-slate-700">${cust ? cust.name : 'Müşteri'}</td>
+                        <td class="p-4">
+                            <div class="text-xs">
+                                <span class="text-slate-400 block">Kayıt: ${new Date(i.date).toLocaleDateString('tr-TR')}</span>
+                                <span class="text-rose-600 font-semibold block">Vade: ${new Date(i.dueDate).toLocaleDateString('tr-TR')}</span>
+                            </div>
+                        </td>
+                        <td class="p-4 font-black text-slate-900">₺${parseFloat(i.amount).toLocaleString('tr-TR')}</td>
+                        <td class="p-4">
+                            <div class="flex flex-col gap-1 items-start">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${i.status}</span>
+                                <span class="text-[10px] text-slate-500 font-medium flex items-center gap-1">
+                                    <i class="fa-solid ${pmIcon} text-slate-400"></i> ${i.paymentMethod || 'Gününde Havale'}
+                                </span>
+                            </div>
+                        </td>
+                        <td class="p-4">${pdfAction}</td>
+                        <td class="p-4 text-right">
+                            <div class="flex items-center justify-end gap-1">
+                                <button onclick="editInvoice('${i.id}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-600 p-2 rounded-lg transition-colors">
+                                    <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                </button>
+                                <button onclick="deleteInvoice('${i.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 p-2 rounded-lg transition-colors">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // 2. Mobil Kart Render
+            cardsContainer.innerHTML = invoices.map(i => {
+                const cust = customers.find(c => c.id === i.customerId);
+                let badgeClass = i.status === 'Ödendi' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
+
+                let pdfActionHtml = '';
+                if (i.pdfName) {
+                    pdfActionHtml = `
+                        <button onclick="downloadPDFSimulated('${i.invoiceNo}')" class="py-2 px-3 bg-rose-50 text-rose-600 rounded-xl text-xs font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-file-pdf"></i> PDF İndir
+                        </button>
+                    `;
+                }
+
+                let pmIcon = "fa-money-bill-transfer";
+                if (i.paymentMethod === "Kredi Kartı") pmIcon = "fa-credit-card";
+                else if (i.paymentMethod === "Çek") pmIcon = "fa-money-check-dollar";
+
+                return `
+                    <div class="p-4 bg-white space-y-3">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-[10px] font-mono text-slate-400 block">${i.invoiceNo}</span>
+                                <h4 class="font-bold text-slate-900 text-sm mt-0.5 truncate max-w-[180px]">${cust ? cust.name : 'Müşteri'}</h4>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${i.status}</span>
+                        </div>
+                        <div class="p-2.5 bg-slate-50 rounded-xl space-y-1 text-xs text-slate-600">
+                            <p class="flex justify-between"><span>Vade Tarihi:</span> <span class="font-bold text-rose-600">${new Date(i.dueDate).toLocaleDateString('tr-TR')}</span></p>
+                            <p class="flex justify-between"><span>Toplam Tutar:</span> <span class="font-black text-slate-900">₺${parseFloat(i.amount).toLocaleString('tr-TR')}</span></p>
+                            <p class="flex justify-between"><span>Ödeme Şekli:</span> <span class="font-medium flex items-center gap-1"><i class="fa-solid ${pmIcon}"></i> ${i.paymentMethod}</span></p>
+                        </div>
+                        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                            ${pdfActionHtml}
+                            <button onclick="editInvoice('${i.id}')" class="flex-1 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-pen-to-square"></i> Düzenle
+                            </button>
+                            <button onclick="deleteInvoice('${i.id}')" class="w-10 h-9 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- FATURA FORM KONTROLLERİ ---
+        function openNewInvoiceModal() {
+            document.getElementById('invoice-modal-title').innerText = "Fatura Girişi";
+            document.getElementById('edit-inv-id').value = '';
+            document.getElementById('inv-no').value = '';
+            document.getElementById('inv-date').value = '';
+            document.getElementById('inv-due-days').value = '';
+            document.getElementById('inv-due-date').value = '';
+            document.getElementById('inv-amount').value = '';
+            document.getElementById('inv-status').value = 'Ödenmedi';
+            document.getElementById('inv-payment-method').value = 'Gününde Havale';
+            document.getElementById('inv-pdf').value = '';
+            document.getElementById('inv-current-file').classList.add('hidden');
+            
+            updateInvoiceCustomerInfo();
+            openModal('invoiceModal');
+        }
+
+        function editInvoice(id) {
+            const i = invoices.find(x => x.id === id);
+            if (!i) return;
+
+            document.getElementById('invoice-modal-title').innerText = "Faturayı Düzenle";
+            document.getElementById('edit-inv-id').value = i.id;
+            document.getElementById('inv-no').value = i.invoiceNo;
+            document.getElementById('inv-customer-id').value = i.customerId;
+            document.getElementById('inv-date').value = i.date;
+            document.getElementById('inv-due-date').value = i.dueDate;
+            document.getElementById('inv-amount').value = i.amount;
+            document.getElementById('inv-status').value = i.status;
+            document.getElementById('inv-payment-method').value = i.paymentMethod || 'Gününde Havale';
+            
+            if (i.date && i.dueDate) {
+                const date1 = new Date(i.date);
+                const date2 = new Date(i.dueDate);
+                const diffTime = Math.abs(date2 - date1);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                document.getElementById('inv-due-days').value = diffDays;
+            } else {
+                document.getElementById('inv-due-days').value = '';
+            }
+
+            const fileText = document.getElementById('inv-current-file');
+            if (i.pdfName) {
+                fileText.innerText = `✓ Önceki Dosya: ${i.pdfName}`;
+                fileText.classList.remove('hidden');
+            } else {
+                fileText.classList.add('hidden');
+            }
+
+            updateInvoiceCustomerInfo();
+            openModal('invoiceModal');
+        }
+
+        function handleInvoiceSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-inv-id').value;
+            const invoiceNo = document.getElementById('inv-no').value;
+            const customerId = document.getElementById('inv-customer-id').value;
+            const date = document.getElementById('inv-date').value;
+            const dueDate = document.getElementById('inv-due-date').value;
+            const amount = parseFloat(document.getElementById('inv-amount').value) || 0;
+            const status = document.getElementById('inv-status').value;
+            const paymentMethod = document.getElementById('inv-payment-method').value;
+            const pdfFile = document.getElementById('inv-pdf').files[0];
+
+            let pdfName = '';
+            if (pdfFile) {
+                pdfName = pdfFile.name;
+            }
+
+            if (editId) {
+                const idx = invoices.findIndex(i => i.id === editId);
+                if (idx !== -1) {
+                    const currentPdfName = pdfName || invoices[idx].pdfName || '';
+                    invoices[idx] = { ...invoices[idx], invoiceNo, customerId, date, dueDate, amount, status, paymentMethod, pdfName: currentPdfName };
+                    showToast('Fatura kaydı güncellendi.');
+                }
+            } else {
+                const newInv = {
+                    id: 'inv-' + Date.now(),
+                    invoiceNo, customerId, date, dueDate, amount, status, paymentMethod, pdfName
+                };
+                invoices.push(newInv);
+                showToast('Fatura kaydı başarıyla oluşturuldu.');
+            }
+
+            saveAllToStorage();
+            closeModal('invoiceModal');
+            renderAll();
+        }
+
+        function deleteInvoice(id) {
+            invoices = invoices.filter(i => i.id !== id);
+            saveAllToStorage();
+            showToast('Fatura kaydı kaldırıldı.');
+            renderAll();
+        }
+
+        function downloadPDFSimulated(invNo) {
+            showToast(`${invNo} No'lu Fatura PDF'i indiriliyor.`);
+        }
+
+        // --- BAĞIMSIZ PEŞİNAT / TAHSİLAT SİSTEMİ ---
+        function renderPayments() {
+            const container = document.getElementById('payment-list-container');
+            if (payments.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">Hiç peşinat/tahsilat kaydı bulunmuyor.</p>`;
+                return;
+            }
+
+            container.innerHTML = payments.map(p => {
+                const cust = customers.find(c => c.id === p.customerId);
+                let pmIcon = "fa-money-bill-transfer";
+                if (p.paymentMethod === "Kredi Kartı") pmIcon = "fa-credit-card";
+                else if (p.paymentMethod === "Çek") pmIcon = "fa-money-check-dollar";
+
+                return `
+                    <div class="p-3 border border-emerald-100 bg-emerald-50/10 rounded-xl flex items-center justify-between gap-3 hover:shadow-sm transition-shadow">
+                        <div class="truncate">
+                            <h5 class="text-xs font-bold text-slate-900 truncate">${cust ? cust.name : 'Müşteri'}</h5>
+                            <p class="text-[10px] text-emerald-800 font-semibold mt-0.5">${p.description || 'Peşinat Tahsilatı'}</p>
+                            <span class="text-[9px] text-slate-400 font-medium flex items-center gap-1 mt-1">
+                                <i class="fa-solid ${pmIcon}"></i> ${p.paymentMethod} • ${new Date(p.date).toLocaleDateString('tr-TR')}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-black text-emerald-600 whitespace-nowrap">₺${parseFloat(p.amount).toLocaleString('tr-TR')}</span>
+                            <button onclick="deletePayment('${p.id}')" class="text-rose-500 hover:text-rose-700 p-1" title="Ödemeyi İptal Et">
+                                <i class="fa-solid fa-circle-xmark text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openNewPaymentModal() {
+            document.getElementById('pay-amount').value = '';
+            document.getElementById('pay-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('pay-desc').value = '';
+            document.getElementById('pay-method').value = 'Gününde Havale';
+            openModal('paymentModal');
+        }
+
+        function handlePaymentSubmit(e) {
+            e.preventDefault();
+            const customerId = document.getElementById('pay-customer-id').value;
+            const amount = parseFloat(document.getElementById('pay-amount').value) || 0;
+            const date = document.getElementById('pay-date').value;
+            const paymentMethod = document.getElementById('pay-method').value;
+            const description = document.getElementById('pay-desc').value;
+
+            if (amount <= 0) {
+                showToast('Lütfen geçerli bir peşinat tutarı giriniz.', 'error');
+                return;
+            }
+
+            const newPayment = {
+                id: 'pay-' + Date.now(),
+                customerId,
+                amount,
+                date,
+                paymentMethod,
+                description: description || "Peşinat Alımı"
+            };
+
+            payments.push(newPayment);
+            showToast('Peşinat / Avans ödemesi başarıyla tahsil edildi.');
+            saveAllToStorage();
+            closeModal('paymentModal');
+            renderAll();
+        }
+
+        function deletePayment(id) {
+            payments = payments.filter(p => p.id !== id);
+            saveAllToStorage();
+            showToast('Ödeme tahsilat kaydı iptal edildi.');
+            renderAll();
+        }
+
+        // --- BELGE YAZDIRMA VE ÖNİZLEME MOTORLARI ---
+        function enterPrintMode() {
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('printArea').classList.remove('hidden');
+            document.body.classList.remove('pb-20');
+        }
+
+        function exitPrintMode() {
+            document.getElementById('printArea').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            document.body.classList.add('pb-20');
+        }
+
+        // 1. Sipariş Detay Dağılımını Yazdırma
+        function printOrderSheet(orderId) {
+            const o = orders.find(x => x.id === orderId);
+            if (!o) return;
+
+            const cust = customers.find(c => c.id === o.customerId);
+            const sizesArr = Object.entries(o.sizes || {}).filter(([_, val]) => val > 0);
+
+            const sizeHeadersHtml = sizesArr.map(([sz, _]) => `<th class="border-2 border-slate-900 p-2 text-center text-xs font-black bg-slate-100">${sz}</th>`).join('');
+            const sizeValuesHtml = sizesArr.map(([_, val]) => `<td class="border-2 border-slate-900 p-2 text-center text-xs font-extrabold font-mono">${val}</td>`).join('');
+
+            const totalPrice = (o.price || 0) * (o.qty || 0);
+
+            const content = `
+                <div class="flex items-center justify-between border-b-4 border-slate-900 pb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-slate-900 text-white flex items-center justify-center font-black text-2xl">V</div>
+                        <div>
+                            <h1 class="text-2xl font-black tracking-wide text-slate-900">VENTUS PERSONEL</h1>
+                            <p class="text-[10px] text-slate-600 uppercase font-bold">Kurumsal Personel Giyim Çözümleri</p>
+                        </div>
+                    </div>
+                    <div class="text-right text-xs">
+                        <p class="font-extrabold uppercase text-slate-900">SİPARİŞ ÜRETİM & TESLİMAT FİŞİ</p>
+                        <p class="text-slate-500 font-semibold font-mono">Tarih: ${new Date(o.date).toLocaleDateString('tr-TR')}</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-8 text-xs pt-4">
+                    <div class="space-y-1">
+                        <p class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Müşteri Firma</p>
+                        <p class="font-black text-slate-900 text-sm">${cust ? cust.name : 'Silinmiş Müşteri'}</p>
+                        <p class="text-slate-600 font-medium">${cust ? cust.address : '-'}</p>
+                        <p class="text-slate-600 font-mono">${cust ? cust.phone : '-'}</p>
+                    </div>
+                    <div class="space-y-1 text-right">
+                        <p class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Sipariş Bilgileri</p>
+                        <p class="font-bold text-slate-900 text-sm">Ürün: ${o.product}</p>
+                        <p class="text-slate-700 font-semibold uppercase">Kumaş: ${o.fabric}</p>
+                        <p class="text-slate-700 font-semibold">Giyim Türü: ${o.category === 'ust' ? 'Üst Giyim (XS-3XL)' : 'Alt Giyim (36-64)'}</p>
+                        <p class="text-indigo-600 font-bold">Birim Fiyat: ₺${o.price || 0}</p>
+                        <p class="text-indigo-900 font-black text-sm">Toplam Sipariş Tutarı: ₺${totalPrice.toLocaleString('tr-TR')}</p>
+                    </div>
+                </div>
+
+                <div class="pt-6 space-y-3">
+                    <h4 class="font-black text-xs text-slate-900 uppercase tracking-wide">Ürün Beden Dağılım Listesi</h4>
+                    <table class="w-full border-collapse border-2 border-slate-900">
+                        <thead>
+                            <tr>
+                                ${sizeHeadersHtml}
+                                <th class="border-2 border-slate-900 p-2 text-center text-xs font-black bg-slate-900 text-white">TOPLAM</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                ${sizeValuesHtml}
+                                <td class="border-2 border-slate-900 p-2 text-center text-xs font-black font-mono bg-slate-200">${o.qty} Adet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-2 gap-12 pt-20 text-xs text-center">
+                    <div class="space-y-12">
+                        <p class="font-extrabold text-slate-700 uppercase tracking-wide">Müşteri / Teslim Alan</p>
+                        <div class="border-b border-slate-400 w-3/4 mx-auto"></div>
+                        <p class="text-slate-400 font-medium">Ad-Soyad / İmza</p>
+                    </div>
+                    <div class="space-y-12">
+                        <p class="font-extrabold text-slate-700 uppercase tracking-wide">Ventus / Teslim Eden</p>
+                        <div class="border-b border-slate-400 w-3/4 mx-auto"></div>
+                        <p class="text-slate-400 font-medium">Ad-Soyad / İmza</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('print-content').innerHTML = content;
+            enterPrintMode();
+        }
+
+        // 2. Fason Teslim Sevk Belgesi Yazdırma
+        function printFasonSheet(fasonId) {
+            const f = fasons.find(x => x.id === fasonId);
+            if (!f) return;
+
+            const sizesArr = Object.entries(f.sizes || {}).filter(([_, val]) => val > 0);
+            const sizeHeadersHtml = sizesArr.map(([sz, _]) => `<th class="border-2 border-slate-900 p-2 text-center text-xs font-black bg-slate-100">${sz}</th>`).join('');
+            const sizeValuesHtml = sizesArr.map(([_, val]) => `<td class="border-2 border-slate-900 p-2 text-center text-xs font-extrabold font-mono">${val}</td>`).join('');
+
+            const content = `
+                <div class="flex items-center justify-between border-b-4 border-slate-900 pb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-slate-900 text-white flex items-center justify-center font-black text-2xl">V</div>
+                        <div>
+                            <h1 class="text-2xl font-black tracking-wide text-slate-900">VENTUS PERSONEL</h1>
+                            <p class="text-[10px] text-slate-600 uppercase font-bold">Fason Teslimat & Sevk Belgesi</p>
+                        </div>
+                    </div>
+                    <div class="text-right text-xs">
+                        <p class="font-extrabold uppercase text-slate-900">FASON SEVK FİŞİ</p>
+                        <p class="text-slate-500 font-semibold font-mono">Tarih: ${new Date(f.date).toLocaleDateString('tr-TR')}</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-8 text-xs pt-4">
+                    <div class="space-y-1">
+                        <p class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Alıcı Fason Atölye</p>
+                        <p class="font-black text-slate-900 text-sm">${f.company}</p>
+                        <p class="text-slate-500 font-semibold">Parça Dikim Atölyesi Sevk İrsaliyesi</p>
+                    </div>
+                    <div class="space-y-1 text-right">
+                        <p class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Ürün Detayları</p>
+                        <p class="font-bold text-slate-900 text-sm">Ürün: ${f.product}</p>
+                        <p class="text-slate-700 font-semibold uppercase">Kumaş: ${f.fabric}</p>
+                        <p class="text-slate-700 font-semibold">Birim Fiyat: ₺${f.price}</p>
+                    </div>
+                </div>
+
+                <div class="pt-6 space-y-3">
+                    <h4 class="font-black text-xs text-slate-900 uppercase tracking-wide">Sevk Edilen Beden Detayları</h4>
+                    <table class="w-full border-collapse border-2 border-slate-900">
+                        <thead>
+                            <tr>
+                                ${sizeHeadersHtml}
+                                <th class="border-2 border-slate-900 p-2 text-center text-xs font-black bg-slate-900 text-white">TOPLAM</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                ${sizeValuesHtml}
+                                <td class="border-2 border-slate-900 p-2 text-center text-xs font-black font-mono bg-slate-200">${f.qty} Adet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-2 gap-12 pt-20 text-xs text-center">
+                    <div class="space-y-12">
+                        <p class="font-extrabold text-slate-700 uppercase tracking-wide">Sevk Eden (Ventus Yetkilisi)</p>
+                        <div class="border-b border-slate-400 w-3/4 mx-auto"></div>
+                        <p class="text-slate-400 font-medium">İmza</p>
+                    </div>
+                    <div class="space-y-12">
+                        <p class="font-extrabold text-slate-700 uppercase tracking-wide">Teslim Alan (Fason Atölye Temsilcisi)</p>
+                        <div class="border-b border-slate-400 w-3/4 mx-auto"></div>
+                        <p class="text-slate-400 font-medium">Ad-Soyad / İmza</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('print-content').innerHTML = content;
+            enterPrintMode();
+        }
+    </script>
+</body>
+</html>
